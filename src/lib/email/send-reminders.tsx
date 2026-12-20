@@ -84,7 +84,7 @@ async function remindUser(db: SupabaseClient, p: Profile, tasks: OpenTask[], now
 
 async function sendEmail(db: SupabaseClient, p: Profile, due: Due[], now: string): Promise<boolean> {
   const user = process.env.GMAIL_USER;
-  const pass = process.env.GMAIL_APP_PASSWORD;
+  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, ''); // Google แสดงรหัสเป็น 4 กลุ่มคั่นเว้นวรรค วางมาทั้งอย่างนั้นก็ใช้ได้
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
   if (!user || !pass) {
     console.error('GMAIL_USER / GMAIL_APP_PASSWORD is not configured');
