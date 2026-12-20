@@ -27,7 +27,7 @@ export function Schedule() {
       place: s.mode === 'online' ? 'ออนไลน์' : s.room, color: courseColor(c), overdue: false, courseId: s.course_id,
     };
   });
-  const arrange = data.courses.length > 0 && !tray && <Button icon="plus" onClick={() => { setView('week'); setTray(true); }}>เพิ่มคาบเรียน</Button>;
+  const arrange = data.courses.length > 0 && !tray && <Button icon="plus" data-tour="arrange" onClick={() => { setView('week'); setTray(true); }}>เพิ่มคาบเรียน</Button>;
   const credits = data.courses.reduce((n, c) => n + c.credits, 0);
   return (
     <>

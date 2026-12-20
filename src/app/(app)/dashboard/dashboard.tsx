@@ -53,7 +53,7 @@ export function Dashboard() {
         <div className="relative w-28 shrink-0 sm:w-64"><Scene name="desk" className="absolute inset-0 size-full object-cover" /></div>
       </div>
 
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4" data-tour="stats">
         <Stat label="เลยกำหนด" value={overdue} icon="alert" tone="danger" href="/tasks" />
         <Stat label="ใกล้ครบกำหนด" value={soon} icon="clock" tone="warning" href="/tasks" />
         <Stat label="ยังไม่เสร็จทั้งหมด" value={open.length} icon="tasks" tone="info" href="/tasks" />

@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useApp } from '@/components/app-provider';
 import { Logo } from '@/components/logo';
+import { Tutorial } from '@/components/tutorial';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { useSlide } from '@/components/ui/tabs';
 import { termLabel } from '@/lib/study';
@@ -34,7 +35,7 @@ function NavLinks() {
   const path = usePathname();
   const { ref, style } = useSlide<HTMLElement>([...MAIN, ...MORE].findIndex((n) => n.href === path));
   const link = (n: NavItem) => (
-    <Link key={n.href} href={n.href} data-slot aria-current={path === n.href ? 'page' : undefined}>
+    <Link key={n.href} href={n.href} data-slot data-tour={n.href} aria-current={path === n.href ? 'page' : undefined}>
       <Icon name={n.icon} /><span>{n.label}</span>
     </Link>
   );
@@ -51,7 +52,7 @@ function NavLinks() {
 function TermButton() {
   const { data, openForm } = useApp();
   return (
-    <button type="button" className="sf-term" aria-haspopup="dialog" onClick={() => openForm({ kind: data.term ? 'terms' : 'term' })}>
+    <button type="button" className="sf-term" data-tour="term" aria-haspopup="dialog" onClick={() => openForm({ kind: data.term ? 'terms' : 'term' })}>
       <span className="sf-term-dot" aria-hidden />
       <span>{data.term ? termLabel(data.term) : 'เพิ่มภาคเรียน'}</span>
       <Icon name="chevron-down" className="ml-auto" />
@@ -93,9 +94,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="sf-top">
           <Logo href="/dashboard" />
           <div className="sf-top-title" />
-          <button type="button" className="sf-btn sf-btn-secondary max-lg:hidden" onClick={() => openForm({ kind: 'add' })}><Icon name="plus" />เพิ่มรายการ</button>
+          <button type="button" className="sf-btn sf-btn-secondary max-lg:hidden" data-tour="add" onClick={() => openForm({ kind: 'add' })}><Icon name="plus" />เพิ่มรายการ</button>
           <Link href="/schedule" className="sf-iconbtn sf-top-schedule" aria-label="ตารางเรียน"><Icon name="clock" /></Link>
-          <Link href="/notifications" className="sf-iconbtn sf-bell" aria-label={unread ? `การแจ้งเตือน ${unread} รายการใหม่` : 'การแจ้งเตือน'}>
+          <Link href="/notifications" className="sf-iconbtn sf-bell" data-tour="bell" aria-label={unread ? `การแจ้งเตือน ${unread} รายการใหม่` : 'การแจ้งเตือน'}>
             <Icon name="bell" />{unread > 0 && <span className="sf-dot">{unread > 9 ? '9+' : unread}</span>}
           </Link>
           <Link href="/settings" className="sf-avatar" aria-label="โปรไฟล์และการตั้งค่า"><Avatar /></Link>
@@ -110,6 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </main>
         <div className="sf-bottom"><BottomNav /></div>
+        {!guest && <Tutorial />}
       </div>
     </div>
   );
@@ -124,7 +126,7 @@ export function Avatar() {
 
 export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3" data-tour="page">
       <h1 className="text-2xl leading-8 font-semibold">{title}</h1>
       {children}
     </div>

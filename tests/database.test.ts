@@ -30,7 +30,7 @@ beforeAll(async () => {
       $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
     grant usage on schema auth, public to anon, authenticated, service_role;
   `);
-  await db.exec(readFileSync('supabase/migrations/0001_init.sql', 'utf8'));
+  for (const f of ['0001_init', '0002_course_colors', '0003_tutorial_done']) await db.exec(readFileSync(`supabase/migrations/${f}.sql`, 'utf8'));
   await db.query(`insert into auth.users values ($1, '{"full_name":"เอ"}'), ($2, null)`, [A, B]);
   termA = await addTerm(A);
   courseA = (await as<{ id: string }>(A, `insert into studyflow_courses (term_id, code, name) values ($1, 'CS1', 'วิชา') returning id`, [termA]))[0].id;
@@ -40,6 +40,18 @@ beforeAll(async () => {
 describe('ฐานข้อมูล', () => {
   it('สร้างโปรไฟล์ให้ผู้ใช้ใหม่อัตโนมัติ', async () => {
     expect(await as(A, 'select full_name from studyflow_profiles')).toEqual([{ full_name: 'เอ' }]);
+  });
+  it('จำว่าดูแนะนำแล้ว: เริ่มเป็นเท็จ ตั้งได้เฉพาะของตัวเอง', async () => {
+    expect(await as(B, 'select tutorial_done from studyflow_profiles')).toEqual([{ tutorial_done: false }]);
+    expect(await as(B, `update studyflow_profiles set tutorial_done = true where id = $1 returning id`, [A])).toEqual([]);
+    expect(await as(B, 'select tutorial_done from studyflow_profiles')).toEqual([{ tutorial_done: false }]);
+    expect(await as(B, 'update studyflow_profiles set tutorial_done = true returning tutorial_done')).toEqual([{ tutorial_done: true }]);
+    await db.query('update studyflow_profiles set tutorial_done = false');
+  });
+  it('รัน migration ซ้ำได้ และผู้ที่มีภาคเรียนอยู่แล้วถือว่าดูแนะนำแล้ว', async () => {
+    await db.exec(readFileSync('supabase/migrations/0003_tutorial_done.sql', 'utf8'));
+    const { rows } = await db.query<{ id: string; tutorial_done: boolean }>('select id, tutorial_done from studyflow_profiles');
+    expect(Object.fromEntries(rows.map((r) => [r.id, r.tutorial_done]))).toEqual({ [A]: true, [B]: false });
   });
   it('ทุกตารางของโปรเจกต์ขึ้นต้นด้วย studyflow_ และเปิด RLS', async () => {
     const { rows } = await db.query<{ tablename: string; rowsecurity: boolean }>(`select tablename, rowsecurity from pg_tables where schemaname = 'public'`);

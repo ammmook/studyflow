@@ -87,6 +87,9 @@ export async function changeEmail(input: z.input<typeof forgotSchema>): Promise<
 export async function saveRead(ids: string[]): Promise<Result> {
   return mutate(readSchema, ids, async (db, v, userId) => db.from('studyflow_profiles').update({ read_notifications: v }).eq('id', userId));
 }
+export async function finishTutorial(): Promise<Result> {
+  return mutate(z.null(), null, async (db, _v, userId) => db.from('studyflow_profiles').update({ tutorial_done: true }).eq('id', userId));
+}
 export async function saveReminders(input: RemindInput): Promise<Result> {
   return mutate(remindSchema, input, async (db, v, userId) => db.from('studyflow_profiles').update(v).eq('id', userId));
 }

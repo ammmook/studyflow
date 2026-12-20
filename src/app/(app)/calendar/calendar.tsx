@@ -109,7 +109,7 @@ export function Calendar() {
   return (
     <>
       <h1 className="sr-only">ปฏิทิน</h1>
-      <div className="sf-caltool">
+      <div className="sf-caltool" data-tour="page">
         <div className="sf-caltool-nav max-sm:w-full">
           <IconButton icon="chevron-left" label="ก่อนหน้า" className="max-sm:-ml-2" onClick={() => go('prev')} />
           <h2 className="sf-caltool-title max-sm:flex-1" aria-live="polite">{title}</h2>

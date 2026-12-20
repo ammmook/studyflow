@@ -6,6 +6,7 @@ import { useRef, type ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useApp } from '@/components/app-provider';
 import { Avatar, PageHeader } from '@/components/app-shell';
+import { TOUR_EVENT } from '@/components/tutorial';
 import { Button } from '@/components/ui/button';
 import { Check, Field, Input, Select, Switch } from '@/components/ui/form';
 import { Icon } from '@/components/ui/icon';
@@ -61,6 +62,10 @@ export function Settings() {
   return (
     <div className="mx-auto grid max-w-3xl gap-4">
       <PageHeader title="ตั้งค่า" />
+      <Section icon="info" title="วิธีใช้งาน">
+        <p className="mb-3 text-sm text-ink-muted">ดูแนะนำการใช้งานอีกครั้ง</p>
+        <Button variant="secondary" size="sm" onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))}>ดูแนะนำการใช้งาน</Button>
+      </Section>
       <Section icon="user" title="โปรไฟล์">
         <div className="mb-5 flex items-center gap-4">
           <span className="grid size-16 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-2xl font-semibold"><Avatar /></span>

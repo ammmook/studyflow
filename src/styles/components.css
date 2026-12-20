@@ -673,3 +673,8 @@ select.sf-input { appearance: none; padding-right: 36px; background-image: url("
 @media (pointer: coarse) { .sf-tg-grip { display: none; } }
 .sf-float { position: fixed; z-index: 100; max-width: 220px; padding: 6px 12px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; transform: translate(12px, 12px);
   background: color-mix(in srgb, var(--c) 30%, #fff); color: color-mix(in srgb, var(--c) 55%, var(--ink)); box-shadow: 0 6px 18px color-mix(in srgb, var(--c) 35%, transparent); }
+
+/* ---- ทัวร์แนะนำ (จอกว้าง): วงไฮไลต์เลื่อนไปตามปุ่ม + ป๊อปอัปคำอธิบาย ---- */
+.sf-tour-spot { position: fixed; border-radius: var(--radius-md); box-shadow: 0 0 0 9999px rgba(20, 24, 31, .55), 0 0 0 2px var(--brand); pointer-events: none; transition: left var(--dur-slow) var(--ease-out), top var(--dur-slow) var(--ease-out), width var(--dur-slow) var(--ease-out), height var(--dur-slow) var(--ease-out); }
+.sf-tour-pop { position: fixed; display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-lg); transition: left var(--dur-slow) var(--ease-out), top var(--dur-slow) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .sf-tour-spot, .sf-tour-pop { transition: none; } }

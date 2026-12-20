@@ -34,7 +34,7 @@ export function sampleData(nowDate = new Date()): AppData {
     profile: {
       id: 'sample', full_name: 'ณัฐ', email: 'nat@example.com', avatar: '', timezone: tz, email_enabled: true, remind_days: [3, 1], remind_hours: null, remind_overdue: true,
       remind_exam: true, remind_busy: true, daily_summary: true, weekly_summary: false, summary_time: '07:00',
-      quiet_start: '22:00', quiet_end: '07:00',
+      quiet_start: '22:00', quiet_end: '07:00', tutorial_done: true,
     },
     terms: [term],
     term,

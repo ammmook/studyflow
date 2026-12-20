@@ -26,6 +26,8 @@ export type Profile = {
   summary_time: string;
   quiet_start: string | null;
   quiet_end: string | null;
+  /** เคยดูแนะนำการใช้งานแล้ว */
+  tutorial_done: boolean;
 };
 export type Term = {
   id: string;
