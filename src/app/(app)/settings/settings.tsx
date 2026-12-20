@@ -65,7 +65,7 @@ export function Settings() {
 
       <Section icon="bell" title="การแจ้งเตือน">
         <div className="grid gap-5">
-          <Switch label="ส่งอีเมลเตือน" description="เวอร์ชันตัวอย่างยังไม่ส่งอีเมลจริง การเตือนในเว็บใช้งานได้" checked={p.email_enabled} onChange={(email_enabled) => save({ email_enabled })} />
+          <Switch label="ส่งอีเมลเตือน" checked={p.email_enabled} onChange={(email_enabled) => save({ email_enabled })} />
           <fieldset>
             <legend className="sf-label mb-2">เตือนก่อนกำหนดส่ง</legend>
             <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-8">

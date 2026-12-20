@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { createAdminClient, createUserClient, supabaseReady } from '@/lib/supabase/server';
 import { safeNext } from '@/lib/safe-next';
 import {
-  forgotSchema, loginSchema, passwordSchema, profileSchema, remindSchema, signupSchema, type ProfileInput, type RemindInput,
+  forgotSchema, loginSchema, passwordSchema, profileSchema, readSchema, remindSchema, signupSchema, type ProfileInput, type RemindInput,
 } from '@/lib/validations';
 import { BAD_INPUT, mutate, type Result } from './session';
 
@@ -75,6 +75,15 @@ export async function logout(everywhere = false): Promise<void> {
 
 export async function saveProfile(input: ProfileInput): Promise<Result> {
   return mutate(profileSchema, input, async (db, v, userId) => db.from('studyflow_profiles').update(v).eq('id', userId));
+}
+export async function changeEmail(input: z.input<typeof forgotSchema>): Promise<Result> {
+  return mutate(forgotSchema, input, async (db, v) => {
+    const { error } = await db.auth.updateUser({ email: v.email }, { emailRedirectTo: `${site()}/auth/callback?next=/settings` });
+    return error ? { error: 'เปลี่ยนอีเมลไม่สำเร็จ ลองใหม่อีกครั้ง' } : {};
+  });
+}
+export async function saveRead(ids: string[]): Promise<Result> {
+  return mutate(readSchema, ids, async (db, v, userId) => db.from('studyflow_profiles').update({ read_notifications: v }).eq('id', userId));
 }
 export async function saveReminders(input: RemindInput): Promise<Result> {
   return mutate(remindSchema, input, async (db, v, userId) => db.from('studyflow_profiles').update(v).eq('id', userId));

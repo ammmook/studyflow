@@ -74,7 +74,26 @@ export const TIMEZONES = [
   'Europe/London', 'Europe/Berlin', 'America/New_York', 'America/Los_Angeles',
 ] as const;
 
-export const profileSchema = z.object({ full_name: required('ใส่ชื่อ', 80), timezone: z.enum(TIMEZONES) });
+export const id = z.uuid();
+export const localDateTime = local;
+export const subtaskTitle = required('ใส่ชื่องานย่อย', 160);
+export const taskStatus = z.enum(['todo', 'doing', 'review', 'submitted', 'done']);
+const avatar = z.string().max(2_800_000).regex(/^(data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]*)?$/);
+export const profileSchema = z.object({ full_name: required('ใส่ชื่อ', 80), timezone: z.enum(TIMEZONES), avatar: avatar.optional() });
+export const remindSchema = z.object({
+  email_enabled: z.boolean(),
+  remind_days: z.array(z.number().int().min(0).max(30)).max(10),
+  remind_hours: z.number().int().min(1).max(72).nullable(),
+  remind_overdue: z.boolean(),
+  remind_exam: z.boolean(),
+  remind_busy: z.boolean(),
+  daily_summary: z.boolean(),
+  weekly_summary: z.boolean(),
+  summary_time: time,
+  quiet_start: time.nullable(),
+  quiet_end: time.nullable(),
+});
+export const readSchema = z.array(z.string().max(100)).max(500);
 
 const email = z.email('ใส่อีเมลให้ครบ เช่น name@university.ac.th');
 const newPassword = z.string().min(8, 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร').max(72, 'รหัสผ่านยาวเกินไป');
@@ -92,4 +111,5 @@ export type SlotInput = z.infer<typeof slotSchema>;
 export type TaskInput = z.infer<typeof taskSchema>;
 export type EventInput = z.infer<typeof eventSchema>;
 export type ProfileInput = z.infer<typeof profileSchema>;
+export type RemindInput = z.infer<typeof remindSchema>;
 export type ContactInput = z.infer<typeof contactSchema>;

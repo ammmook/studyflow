@@ -102,6 +102,8 @@ export type Notification = {
 };
 export type AppData = {
   now: string;
+  /** false = ผู้เยี่ยมชม เห็นข้อมูลตัวอย่างและแก้ไขไม่ได้ */
+  signedIn: boolean;
   profile: Profile;
   terms: Term[];
   term: Term | null;

@@ -1,13 +1,15 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { saveProfile, saveReminders, saveRead } from '@/actions/account';
+import { removeItem, saveCourse, saveEvent, saveSlot, saveTask, saveTerm, setCurrentTerm, addSubtask, setSubtaskDone } from '@/actions/study';
+import type { Result } from '@/actions/session';
 import { FormHost, type FormRequest } from '@/components/forms/form-host';
 import { Icon } from '@/components/ui/icon';
 import { toLocal } from '@/lib/date';
-import { isSignedIn, useSignedIn } from '@/lib/session';
 import { notificationsFor } from '@/lib/study';
-import type { AppData, Notification, Task, TaskStatus } from '@/types';
+import type { AppData, Notification, Profile, StudyEvent, Task, TaskStatus } from '@/types';
 
 type Toast = { id: number; text: string; undo?: () => void };
 type Collection = 'terms' | 'courses' | 'slots' | 'tasks' | 'events';
@@ -27,7 +29,7 @@ type AppContext = {
   /** แทนที่แถวที่มี id เดียวกัน ถ้าไม่มีก็เพิ่มใหม่ */
   put: <K extends Collection>(key: K, row: Row<K>) => void;
   remove: (key: Collection, id: string) => void;
-  patch: (change: Partial<AppData>) => void;
+  patch: (change: { profile: Profile }) => void;
   setTerm: (id: string) => void;
   setTaskStatus: (task: Task, status: TaskStatus) => void;
 };
@@ -40,25 +42,77 @@ export function useApp() {
   return value;
 }
 
+const KIND = { terms: 'term', courses: 'course', slots: 'slot', tasks: 'task', events: 'event' } as const;
+const REMIND_KEYS = [
+  'email_enabled', 'remind_days', 'remind_hours', 'remind_overdue', 'remind_exam', 'remind_busy',
+  'daily_summary', 'weekly_summary', 'summary_time', 'quiet_start', 'quiet_end',
+] as const satisfies readonly (keyof Profile)[];
+
+/** บันทึกแถวเดียวลงฐานข้อมูล prev = แถวเดิมในหน้าจอ ไม่มี = เพิ่มใหม่ */
+async function persist(key: Collection, row: Row<Collection>, prev: Row<Collection> | undefined, tz: string): Promise<Result> {
+  const termId = prev ? null : (row as { term_id: string }).term_id;
+  switch (key) {
+    case 'terms': return saveTerm(row.id, row as never, !prev);
+    case 'courses': return saveCourse(row.id, row as never, termId);
+    case 'slots': return saveSlot(row.id, row as never, !prev);
+    case 'events': {
+      const e = row as StudyEvent;
+      return saveEvent(e.id, { ...e, start: toLocal(e.starts_at, tz), end: toLocal(e.ends_at, tz) }, termId);
+    }
+    case 'tasks': {
+      const t = row as Task, before = new Map(((prev as Task | undefined)?.subtasks ?? []).map((s) => [s.id, s]));
+      const saved = await saveTask(t.id, { ...t, course_id: t.course_id ?? '', due: toLocal(t.due_at, tz) }, termId);
+      if (saved.error) return saved;
+      for (const s of t.subtasks) {
+        const old = before.get(s.id);
+        const r = !old ? await addSubtask(t.id, s.id, s.title, s.done) : old.done !== s.done ? await setSubtaskDone(s.id, s.done) : {};
+        if (r.error) return r;
+        before.delete(s.id);
+      }
+      for (const id of before.keys()) {
+        const r = await removeItem('subtask', id);
+        if (r.error) return r;
+      }
+      return {};
+    }
+  }
+}
+
 /**
- * ที่เก็บข้อมูลของทุกหน้าในแอป ตอนนี้เก็บในหน่วยความจำของเบราว์เซอร์ รีเฟรชแล้วกลับเป็นข้อมูลตัวอย่าง
- * เมื่อเชื่อมฐานข้อมูล ให้เปลี่ยน put / remove / patch ให้เรียก Server Actions โดยหน้าอื่นไม่ต้องแก้
+ * ที่เก็บข้อมูลของทุกหน้าในแอป แก้บนหน้าจอทันทีแล้วบันทึกลงฐานข้อมูลตามลำดับ
+ * ถ้าบันทึกไม่สำเร็จจะแจ้งผลและโหลดข้อมูลจริงกลับมาแทน
  */
 export function AppProvider({ initial, children }: { initial: AppData; children: ReactNode }) {
   const [data, setData] = useState(initial);
+  // Server Action ทำให้เลย์เอาต์ส่งข้อมูลชุดใหม่มา ใช้ชุดนั้นแทนทันที
+  const [seen, setSeen] = useState(initial);
+  if (seen !== initial) { setSeen(initial); setData(initial); }
+  const latest = useRef(data);
+  useEffect(() => { latest.current = data; }, [data]);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
   const [now, setNow] = useState(initial.now);
   const [form, setForm] = useState<FormRequest | null>(null);
   const [toastItem, setToast] = useState<Toast | null>(null);
-  const guest = !useSignedIn();
+  const guest = !data.signedIn;
   const router = useRouter();
   const path = usePathname();
 
   /** ทุกการแก้ไขผ่านตรงนี้ ผู้เยี่ยมชมจะถูกพาไปเข้าสู่ระบบแทน */
   const blocked = useCallback(() => {
-    if (isSignedIn()) return false;
+    if (latest.current.signedIn) return false;
     router.push(`/login?need=1&next=${encodeURIComponent(path)}`);
     return true;
   }, [router, path]);
+
+  /** งานบันทึกทำทีละรายการตามลำดับ เพื่อให้ภาคเรียนถูกสร้างก่อนรายวิชาที่อยู่ในนั้น */
+  const save = useCallback((job: () => Promise<Result>) => {
+    queue.current = queue.current.then(async () => {
+      const result = await job().catch((): Result => ({ error: 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง' }));
+      if (!result.error) return;
+      setToast({ id: Date.now(), text: result.error });
+      router.refresh();
+    });
+  }, [router]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date().toISOString()), 60_000);
@@ -72,19 +126,23 @@ export function AppProvider({ initial, children }: { initial: AppData; children:
 
   // ปิดข้อความแจ้งผลก่อนเปิดฟอร์ม ไม่ให้บังปุ่มบันทึก
   const openForm = useCallback((request: FormRequest) => { if (blocked()) return; setToast(null); setForm(request); }, [blocked]);
-  const toast = useCallback((text: string, undo?: () => void) => { if (isSignedIn()) setToast({ id: Date.now(), text, undo }); }, []);
+  const toast = useCallback((text: string, undo?: () => void) => { if (latest.current.signedIn) setToast({ id: Date.now(), text, undo }); }, []);
 
   const put = useCallback(<K extends Collection>(key: K, row: Row<K>) => {
     if (blocked()) return;
+    const prev = (latest.current[key] as Row<K>[]).find((r) => r.id === row.id);
+    const tz = latest.current.profile.timezone;
     setData((d) => {
       const rows = d[key] as Row<K>[];
       const exists = rows.some((r) => r.id === row.id);
       return { ...d, [key]: exists ? rows.map((r) => (r.id === row.id ? row : r)) : [...rows, row] };
     });
-  }, [blocked]);
+    save(() => persist(key, row, prev, tz));
+  }, [blocked, save]);
 
   const remove = useCallback((key: Collection, id: string) => {
     if (blocked()) return;
+    save(() => removeItem(KIND[key], id));
     setData((d) => {
       const next = { ...d, [key]: (d[key] as { id: string }[]).filter((r) => r.id !== id) };
       if (key === 'courses') {
@@ -101,13 +159,27 @@ export function AppProvider({ initial, children }: { initial: AppData; children:
       }
       return next;
     });
-  }, [blocked]);
+  }, [blocked, save]);
 
-  const patch = useCallback((change: Partial<AppData>) => { if (!blocked()) setData((d) => ({ ...d, ...change })); }, [blocked]);
-  const markRead = useCallback((ids: string[]) => { if (!blocked()) setData((d) => ({ ...d, read: [...new Set([...d.read, ...ids])] })); }, [blocked]);
+  const patch = useCallback((change: { profile: Profile }) => {
+    if (blocked()) return;
+    const old = latest.current.profile, next = change.profile;
+    setData((d) => ({ ...d, profile: next }));
+    if (next.full_name !== old.full_name || next.timezone !== old.timezone || next.avatar !== old.avatar)
+      save(() => saveProfile({ full_name: next.full_name, timezone: next.timezone as never, avatar: next.avatar }));
+    if (REMIND_KEYS.some((k) => JSON.stringify(next[k]) !== JSON.stringify(old[k])))
+      save(() => saveReminders(Object.fromEntries(REMIND_KEYS.map((k) => [k, next[k]])) as never));
+  }, [blocked, save]);
+  const markRead = useCallback((ids: string[]) => {
+    if (blocked()) return;
+    const read = [...new Set([...latest.current.read, ...ids])].slice(-500);
+    setData((d) => ({ ...d, read }));
+    save(() => saveRead(read));
+  }, [blocked, save]);
   const setTerm = useCallback((id: string) => {
     setData((d) => ({ ...d, term: d.terms.find((t) => t.id === id) ?? d.term }));
-  }, []);
+    if (latest.current.signedIn) save(() => setCurrentTerm(id));
+  }, [save]);
 
   const setTaskStatus = useCallback((task: Task, status: TaskStatus) => {
     const finished = status === 'done' || status === 'submitted';

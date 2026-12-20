@@ -1,23 +1,28 @@
 # StudyFlow
 
-เว็บวางแผนการเรียนสำหรับนักศึกษา ตอนนี้เป็น **ส่วนหน้าเว็บอย่างเดียว** ใช้ข้อมูลตัวอย่าง ยังไม่เชื่อมฐานข้อมูล
-การเพิ่ม แก้ไข และลบทำได้จริงบนหน้าจอ แต่จะกลับเป็นข้อมูลตัวอย่างเมื่อรีเฟรช
+เว็บวางแผนการเรียนสำหรับนักศึกษา Next.js + Supabase (Auth และ PostgreSQL) ข้อกำหนดโครงการอยู่ใน `docs/project.md`
+ผู้เยี่ยมชมดูข้อมูลตัวอย่างได้ แต่ต้องสมัครหรือเข้าสู่ระบบก่อนแก้ไข ผู้ใช้แต่ละคนเห็นเฉพาะข้อมูลของตัวเอง (RLS)
 
-การเข้าสู่ระบบเป็นการจำลอง ใช้อีเมลรูปแบบถูกต้องกับรหัสผ่านอะไรก็ได้ (`src/lib/session.ts` จำแค่ว่าเข้าแล้ว)
-ผู้ที่ยังไม่เข้าสู่ระบบดูข้อมูลตัวอย่างได้ แต่เมื่อจะแก้ไขจะถูกพาไปหน้าเข้าสู่ระบบ อีเมลและแบบฟอร์มติดต่อยังไม่ส่งจริง
+## เริ่มใช้งาน
 
 ```
 npm install
-npm run dev        # http://localhost:3000
-npm test           # ทดสอบการคำนวณเวลา สถานะ และตารางชน
+cp .env.example .env.local   # ใส่ค่าตามคอมเมนต์ในไฟล์
+npm run dev                  # http://localhost:3000
+npm test
 npm run build
 ```
+
+ตั้งค่าฐานข้อมูลครั้งแรก: รัน `supabase/migrations/0001_init.sql` ใน Supabase (SQL Editor หรือ `DATABASE_URL`)
+แล้วที่ Supabase > Authentication > URL Configuration เพิ่ม `NEXT_PUBLIC_SITE_URL/auth/callback` ใน Redirect URLs
 
 ## โครงสร้าง
 
 - `src/app/page.tsx` หน้าแรก, `src/app/(auth)` เข้าสู่ระบบและสมัคร, `src/app/(app)` หน้าหลังเข้าสู่ระบบ
-- `src/components/ui` คอมโพเนนต์จากดีไซน์ซิสเต็ม ส่วน `src/styles/tokens.css` และ `components.css` คัดลอกมาจากต้นฉบับ ของที่เพิ่มเองอยู่ใน `src/app/globals.css`
-- `src/components/app-provider.tsx` จุดเดียวที่เก็บและแก้ข้อมูล เปลี่ยนตรงนี้เมื่อเชื่อมฐานข้อมูล
-- `src/lib` การคำนวณ (วันเวลา สถานะงาน รายการในปฏิทิน) และข้อมูลตัวอย่าง
-- `backend-draft` ร่างส่วนหลังบ้านที่ยังไม่ใช้ ดู README ข้างใน
-- `docs/project.md` ข้อกำหนดของโครงการ
+- `src/lib/data.ts` โหลดข้อมูลของผู้ใช้ทั้งภาคเรียนครั้งเดียว (ผู้เยี่ยมชมได้ `src/lib/sample.ts`)
+- `src/components/app-provider.tsx` จุดเดียวที่แก้ข้อมูลในหน้าจอ แล้วส่งไปบันทึกผ่าน `src/actions`
+- `src/actions` Server Actions: `account.ts` บัญชีและการตั้งค่า, `study.ts` ภาคเรียน รายวิชา ตาราง งาน กิจกรรม
+- `src/app/api/reminders` งานส่งอีเมลเตือน Vercel Cron เรียกตาม `vercel.json` ต้องมี `CRON_SECRET` และ `RESEND_API_KEY`
+- `src/app/api/export` ดาวน์โหลดข้อมูลของผู้ใช้เป็น JSON
+- `src/proxy.ts` ต่ออายุ session ของ Supabase
+- `supabase/migrations` โครงสร้างฐานข้อมูล ทุกตารางขึ้นต้นด้วย `studyflow_`
