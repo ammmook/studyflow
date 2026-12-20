@@ -54,9 +54,9 @@ export function Dashboard() {
       </div>
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="เลยกำหนด" value={overdue} icon="alert" tone={overdue ? 'danger' : undefined} href="/tasks" />
-        <Stat label="ใกล้ครบกำหนด" value={soon} icon="clock" tone={soon ? 'warning' : undefined} href="/tasks" />
-        <Stat label="ยังไม่เสร็จทั้งหมด" value={open.length} icon="tasks" href="/tasks" />
+        <Stat label="เลยกำหนด" value={overdue} icon="alert" tone="danger" href="/tasks" />
+        <Stat label="ใกล้ครบกำหนด" value={soon} icon="clock" tone="warning" href="/tasks" />
+        <Stat label="ยังไม่เสร็จทั้งหมด" value={open.length} icon="tasks" tone="info" href="/tasks" />
         <Stat label="ส่งแล้ว" value={data.tasks.length - open.length} icon="check-circle" tone="success" href="/tasks?show=finished" />
       </div>
 
@@ -122,7 +122,7 @@ function Stat({ label, value, icon, tone, href }: { label: string; value: number
         {label}
         <span className="sf-stat-icon max-sm:hidden" style={tone && { background: `var(--${tone}-soft)`, color: `var(--${tone})` }}><Icon name={icon} /></span>
       </span>
-      <span className="sf-stat-value" style={tone && tone !== 'success' ? { color: `var(--${tone})` } : undefined}>{value}</span>
+      <span className="sf-stat-value" style={tone && (tone === 'danger' || tone === 'warning') && value > 0 ? { color: `var(--${tone})` } : undefined}>{value}</span>
     </Link>
   );
 }
