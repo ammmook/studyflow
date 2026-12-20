@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { useApp } from '@/components/app-provider';
 import { Banner } from '@/components/ui/feedback';
+import { DateTimeInput } from '@/components/ui/date-input';
 import { Field, Input, optionsOf, Select, Textarea } from '@/components/ui/form';
 import { toLocal, toUtc } from '@/lib/date';
 import { CATEGORY_LABEL, clashes } from '@/lib/study';
@@ -15,7 +16,7 @@ import { FormFrame } from './form-host';
 export function EventForm({ item, date, category = 'meeting', onClose }: { item?: StudyEvent; date?: string; category?: EventCategory; onClose: () => void }) {
   const { data, now, today, put, remove, toast, openForm } = useApp();
   const tz = data.profile.timezone;
-  const { register, handleSubmit, control, formState: { errors } } = useForm<EventInput>({
+  const { register, handleSubmit, control, setValue, formState: { errors, isSubmitted } } = useForm<EventInput>({
     resolver: zodResolver(eventSchema),
     defaultValues: item
       ? { ...item, start: toLocal(item.starts_at, tz), end: toLocal(item.ends_at, tz) }
@@ -45,8 +46,8 @@ export function EventForm({ item, date, category = 'meeting', onClose }: { item?
       <Field label="ชื่อกิจกรรม" required wide error={errors.title?.message}><Input {...register('title')} /></Field>
       <Field label="ประเภท"><Select {...register('category')} options={optionsOf(CATEGORY_LABEL)} /></Field>
       <Field label="สถานที่" error={errors.place?.message}><Input {...register('place')} /></Field>
-      <Field label="เริ่ม" required wide="narrow" error={errors.start?.message}><Input type="datetime-local" {...register('start')} /></Field>
-      <Field label="สิ้นสุด" required wide="narrow" error={errors.end?.message}><Input type="datetime-local" {...register('end')} /></Field>
+      <Field label="เริ่ม" required wide="narrow" error={errors.start?.message}><DateTimeInput value={start} onChange={(v) => setValue('start', v, { shouldDirty: true, shouldValidate: isSubmitted })} /></Field>
+      <Field label="สิ้นสุด" required wide="narrow" error={errors.end?.message}><DateTimeInput value={end} onChange={(v) => setValue('end', v, { shouldDirty: true, shouldValidate: isSubmitted })} /></Field>
       <Field label="หมายเหตุ" wide error={errors.note?.message}><Textarea {...register('note')} /></Field>
     </FormFrame>
   );

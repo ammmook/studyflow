@@ -5,6 +5,7 @@ import { useState, type KeyboardEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useApp } from '@/components/app-provider';
 import { Button, IconButton } from '@/components/ui/button';
+import { DateInput, DateTimeInput } from '@/components/ui/date-input';
 import { Check, Field, Input, optionsOf, Select, Textarea } from '@/components/ui/form';
 import { addDays, toLocal, toUtc } from '@/lib/date';
 import { isFinished, KIND_LABEL, PRIORITY_LABEL, STATUS_LABEL } from '@/lib/study';
@@ -20,7 +21,7 @@ export function TaskForm({ item, date, courseId, onClose }: { item?: Task; date?
   const tz = data.profile.timezone;
   const [subtasks, setSubtasks] = useState(item?.subtasks ?? []);
   const [draft, setDraft] = useState('');
-  const { register, handleSubmit, formState: { errors } } = useForm<TaskInput>({
+  const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitted } } = useForm<TaskInput>({
     resolver: zodResolver(taskSchema),
     defaultValues: item
       ? { ...item, course_id: item.course_id ?? '', due: toLocal(item.due_at, tz) }
@@ -92,7 +93,7 @@ export function TaskForm({ item, date, courseId, onClose }: { item?: Task; date?
       <Field label="รายวิชา" wide="narrow">
         <Select {...register('course_id')} options={[{ value: '', label: 'ไม่ระบุวิชา' }, ...data.courses.map((c) => ({ value: c.id, label: `${c.code} ${c.name}` }))]} />
       </Field>
-      <Field label="กำหนดส่ง" required wide="narrow" error={errors.due?.message}><Input type="datetime-local" {...register('due')} /></Field>
+      <Field label="กำหนดส่ง" required wide="narrow" error={errors.due?.message}><DateTimeInput value={watch('due')} onChange={(v) => setValue('due', v, { shouldDirty: true, shouldValidate: isSubmitted })} /></Field>
       <Field label="ความสำคัญ"><Select {...register('priority')} options={optionsOf(PRIORITY_LABEL)} /></Field>
       <Field label="สถานะ"><Select {...register('status')} options={optionsOf(STATUSES)} /></Field>
       <Field label="ประเภทงาน"><Select {...register('kind')} options={optionsOf(KIND_LABEL)} /></Field>
@@ -101,7 +102,7 @@ export function TaskForm({ item, date, courseId, onClose }: { item?: Task; date?
       <details className="sf-span-2 rounded-[10px] border border-line" open={extra || Boolean(extraError)} onToggle={(e) => setExtra(e.currentTarget.open)}>
         <summary className="flex min-h-11 items-center px-3 font-medium">คะแนน กลุ่ม และเอกสาร</summary>
         <div className="sf-form-grid px-3 pt-1 pb-3">
-          <Field label="วันที่ได้รับงาน" error={errors.assigned_on?.message}><Input type="date" {...register('assigned_on')} /></Field>
+          <Field label="วันที่ได้รับงาน" error={errors.assigned_on?.message}><DateInput value={watch('assigned_on')} onChange={(v) => setValue('assigned_on', v, { shouldDirty: true, shouldValidate: isSubmitted })} /></Field>
           <Field label="คะแนนเต็ม" error={errors.full_score?.message}>
             <Input type="number" inputMode="decimal" min={0} max={1000} step="any" {...register('full_score', { setValueAs: (v) => (v === '' || v === null ? null : Number(v)) })} />
           </Field>
