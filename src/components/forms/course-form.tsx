@@ -9,14 +9,14 @@ import { courseSchema, type CourseInput } from '@/lib/validations';
 import type { Course } from '@/types';
 import { FormFrame } from './form-host';
 
-const COLORS = ['เขียว', 'น้ำเงิน', 'ส้ม', 'ม่วง', 'ชมพู', 'เขียวขี้ม้า'];
+const COLORS = ['เขียว', 'น้ำเงิน', 'ส้ม', 'ม่วง', 'ชมพู', 'เขียวขี้ม้า', 'ฟ้าทะเล', 'แดง', 'เหลืองทอง', 'คราม', 'น้ำตาล', 'เทาน้ำเงิน'];
 const GOALS = ['', 'A', 'B+', 'B', 'C+', 'C', 'D+', 'D'];
 
 export function CourseForm({ item, onClose }: { item?: Course; onClose: () => void }) {
   const { data, put, remove, toast, openForm } = useApp();
   const { register, handleSubmit, setValue, control, formState: { errors } } = useForm<CourseInput>({
     resolver: zodResolver(courseSchema),
-    defaultValues: item ?? { code: '', name: '', instructor: '', contact: '', goal: '', credits: 3, color: (data.courses.length % 6) + 1, link: '', note: '' },
+    defaultValues: item ?? { code: '', name: '', instructor: '', contact: '', goal: '', credits: 3, color: (data.courses.length % COLORS.length) + 1, link: '', note: '' },
   });
   const color = useWatch({ control, name: 'color' });
 

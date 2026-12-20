@@ -24,7 +24,7 @@ export const courseSchema = z.object({
   contact: text(160),
   goal: z.enum(['', 'A', 'B+', 'B', 'C+', 'C', 'D+', 'D']),
   credits: z.number('ใส่ตัวเลข 0–12').int('ใส่ตัวเลข 0–12').min(0, 'ใส่ตัวเลข 0–12').max(12, 'ใส่ตัวเลข 0–12'),
-  color: z.number().int().min(1).max(6),
+  color: z.number().int().min(1).max(12),
   link,
   note: text(1000),
 });

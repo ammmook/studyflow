@@ -644,3 +644,32 @@ select.sf-input { appearance: none; padding-right: 36px; background-image: url("
   .sf-tg-flag .sf-icon { display: none; }
   .sf-tg-slot[data-now] { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, var(--ink)); }
 }
+
+/* ---- จัดตารางด้วยการลาก: ถาดวิชา เงาตำแหน่งที่วาง ที่จับปรับความยาว ---- */
+.sf-tray { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+.sf-tray-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.sf-tray-hint { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); max-width: 62ch; }
+.sf-tray-hint b { color: var(--ink); font-weight: 600; }
+.sf-tray-list { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.sf-chip { font: inherit; display: grid; gap: 1px; min-width: 150px; max-width: 240px; padding: 8px 12px 8px 14px; border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line)); border-radius: var(--radius-md); text-align: left; cursor: grab; touch-action: manipulation; color: color-mix(in srgb, var(--c) 55%, var(--ink));
+  background: linear-gradient(90deg, var(--c) 0 5px, transparent 5px), color-mix(in srgb, var(--c) 14%, #fff); transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast), border-color var(--dur-fast); }
+.sf-chip:hover { box-shadow: 0 3px 10px color-mix(in srgb, var(--c) 25%, transparent); transform: translateY(-1px); }
+.sf-chip:active { cursor: grabbing; }
+.sf-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sf-chip[aria-pressed="true"] { border-color: var(--c); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 55%, transparent); }
+.sf-chip-name { font-size: 14px; line-height: 20px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-chip-meta { display: flex; justify-content: space-between; gap: var(--space-2); font-size: 12px; line-height: 16px; color: color-mix(in srgb, var(--c) 35%, var(--ink-subtle)); }
+.sf-chip-meta span:first-child { font-family: var(--font-mono); }
+.sf-chip-meta [data-empty] { font-weight: 600; color: var(--warning, var(--ink-muted)); }
+
+.sf-tg-cell[data-armed] { cursor: copy; }
+.sf-tg-cell[data-armed]:hover { background: color-mix(in srgb, var(--brand-soft) 80%, var(--surface)); }
+.sf-tg-ghost { z-index: 2; margin: 4px 3px; display: grid; place-items: center; border: 2px dashed var(--danger); border-radius: var(--radius-md); background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); font-family: var(--font-mono); font-size: 12px; font-weight: 600; pointer-events: none; overflow: hidden; }
+.sf-tg-ghost[data-ok] { border-color: var(--c); background: color-mix(in srgb, var(--c) 28%, transparent); color: color-mix(in srgb, var(--c) 45%, var(--ink)); }
+.sf-tg-slot[data-drag] { opacity: .35; }
+.sf-tg-grip { position: absolute; top: 0; right: 0; bottom: 0; width: 10px; cursor: ew-resize; border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+.sf-tg-grip::after { content: ""; position: absolute; top: 25%; bottom: 25%; right: 3px; width: 3px; border-radius: 2px; background: color-mix(in srgb, var(--c) 55%, transparent); opacity: 0; transition: opacity var(--dur-fast); }
+.sf-tg-slot:hover .sf-tg-grip::after { opacity: 1; }
+@media (pointer: coarse) { .sf-tg-grip { display: none; } }
+.sf-float { position: fixed; z-index: 100; max-width: 220px; padding: 6px 12px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; transform: translate(12px, 12px);
+  background: color-mix(in srgb, var(--c) 30%, #fff); color: color-mix(in srgb, var(--c) 55%, var(--ink)); box-shadow: 0 6px 18px color-mix(in srgb, var(--c) 35%, transparent); }

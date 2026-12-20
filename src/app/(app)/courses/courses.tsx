@@ -48,7 +48,6 @@ export function Courses() {
                   <Icon name={open[0] ? 'tasks' : 'check-circle'} size={16} label={open[0] ? 'งานถัดไป' : undefined} />{open[0] ? relativeDue(open[0].due_at, now, data.profile.timezone) : 'ไม่มีงานค้าง'}
                 </span>
                 <span className="-mr-2 flex">
-                  <Button variant="ghost" size="sm" icon="plus" aria-label={`เพิ่มคาบ ${c.name}`} onClick={() => openForm({ kind: 'slot', courseId: c.id })}>คาบ</Button>
                   <Button variant="ghost" size="sm" icon="plus" aria-label={`เพิ่มงาน ${c.name}`} onClick={() => openForm({ kind: 'task', courseId: c.id })}>งาน</Button>
                 </span>
               </div>

@@ -19,7 +19,7 @@ export type FormRequest =
   | { kind: 'add'; date?: string }
   | { kind: 'task'; item?: Task; date?: string; courseId?: string }
   | { kind: 'course'; item?: Course }
-  | { kind: 'slot'; item?: ClassSlot; courseId?: string }
+  | { kind: 'slot'; item: ClassSlot }
   | { kind: 'event'; item?: StudyEvent; date?: string; category?: EventCategory }
   | { kind: 'term'; item?: Term }
   | { kind: 'terms' };
@@ -28,7 +28,7 @@ const TITLE: Record<FormRequest['kind'], [string, string]> = {
   add: ['เพิ่มรายการ', ''],
   task: ['เพิ่มงาน', 'แก้ไขงาน'],
   course: ['เพิ่มรายวิชา', 'แก้ไขรายวิชา'],
-  slot: ['เพิ่มคาบเรียน', 'แก้ไขคาบเรียน'],
+  slot: ['แก้ไขคาบเรียน', 'แก้ไขคาบเรียน'],
   event: ['เพิ่มกิจกรรม', 'แก้ไขกิจกรรม'],
   term: ['เพิ่มภาคเรียน', 'แก้ไขภาคเรียน'],
   terms: ['ภาคเรียน', ''],
@@ -59,7 +59,6 @@ function AddMenu({ date }: { date?: string }) {
     { icon: 'exam', label: 'สอบ', form: { kind: 'event', date, category: 'exam' } },
     { icon: 'calendar', label: 'นัดหมาย', form: { kind: 'event', date } },
     { icon: 'read', label: 'อ่านหนังสือ', form: { kind: 'event', date, category: 'study' } },
-    { icon: 'clock', label: 'คาบเรียน', form: { kind: 'slot' } },
     { icon: 'book', label: 'รายวิชา', form: { kind: 'course' } },
   ];
   return (
