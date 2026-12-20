@@ -31,11 +31,13 @@ async function loadOpenTasks(db: SupabaseClient, now: string): Promise<OpenTask[
   }
 }
 
-async function remindUser(db: SupabaseClient, p: Profile, tasks: OpenTask[], now: string) {
+/** คืนผลการส่งอีเมลของผู้ใช้คนนี้: ฉบับเดียวต่อรอบ ถ้าไม่มีอะไรต้องส่งก็เป็น 0 ทั้งคู่ */
+async function remindUser(db: SupabaseClient, p: Profile, tasks: OpenTask[], now: string): Promise<{ sent: number; failed: number }> {
+  const none = { sent: 0, failed: 0 };
   const due = tasks
     .map((task) => ({ task, bucket: reminderBucket(task.due_at, now, p) }))
     .filter((d): d is Due => d.bucket !== null);
-  if (!due.length) return 0;
+  if (!due.length) return none;
 
   // unique (task_id, due_at, days_before) เป็นตัวกันส่งซ้ำ: ได้กลับมาเฉพาะแถวที่เพิ่งเพิ่มจริง
   const { data: fresh, error } = await db
@@ -65,21 +67,21 @@ async function remindUser(db: SupabaseClient, p: Profile, tasks: OpenTask[], now
     );
     if (e) throw new Error(e.message);
   }
-  if (!p.email_enabled) return news.length;
+  if (!p.email_enabled) return none;
 
   // รวมรายการที่ส่งไม่สำเร็จในรอบก่อน แล้วส่งเป็นอีเมลฉบับเดียว
   const { data: unsent, error: e2 } = await db
     .from('studyflow_reminders').select('id, task_id')
     .eq('user_id', p.id).in('email_status', ['pending', 'failed']).in('task_id', due.map((d) => d.task.id));
   if (e2) throw new Error(e2.message);
-  if (!unsent.length) return news.length;
+  if (!unsent.length) return none;
 
   const ids = new Set(unsent.map((r) => r.task_id));
   const ok = await sendEmail(db, p, due.filter((d) => ids.has(d.task.id)), now);
   const { error: e3 } = await db.from('studyflow_reminders')
     .update({ email_status: ok ? 'sent' : 'failed' }).in('id', unsent.map((r) => r.id));
   if (e3) throw new Error(e3.message);
-  return news.length;
+  return ok ? { sent: 1, failed: 0 } : { sent: 0, failed: 1 };
 }
 
 async function sendEmail(db: SupabaseClient, p: Profile, due: Due[], now: string): Promise<boolean> {
@@ -123,7 +125,9 @@ export async function sendReminders(db: SupabaseClient, now = new Date().toISOSt
     for (const p of data as Profile[]) {
       if (inQuietHours(now, p)) continue;
       try {
-        sent += await remindUser(db, p, byUser.get(p.id)!, now);
+        const r = await remindUser(db, p, byUser.get(p.id)!, now);
+        sent += r.sent;
+        failed += r.failed;
       } catch (e) {
         failed++; // ผู้ใช้คนหนึ่งพลาดต้องไม่หยุดคนที่เหลือ
         console.error('reminder failed for a user', e instanceof Error ? e.message : e);
