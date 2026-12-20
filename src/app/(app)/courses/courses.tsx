@@ -2,10 +2,10 @@
 
 import { useApp } from '@/components/app-provider';
 import { PageHeader } from '@/components/app-shell';
-import { Button } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/feedback';
 import { Icon } from '@/components/ui/icon';
-import { DAYS, relativeDue } from '@/lib/date';
+import { DAYS, DAYS_SHORT, relativeDue } from '@/lib/date';
 import { courseColor, isFinished } from '@/lib/study';
 
 export function Courses() {
@@ -28,12 +28,15 @@ export function Courses() {
                   <p className="text-sm text-ink-muted">{c.code}, {c.credits} หน่วยกิต{c.instructor && `, ${c.instructor}`}</p>
                   {(c.goal || c.contact) && <p className="text-sm break-words text-ink-muted">{[c.goal && `เป้าหมาย ${c.goal}`, c.contact && `ติดต่อ ${c.contact}`].filter(Boolean).join(', ')}</p>}
                 </div>
-                <Button variant="ghost" size="sm" className="-mt-1 -mr-2" aria-label={`แก้ไข ${c.name}`} onClick={() => openForm({ kind: 'course', item: c })}>แก้ไข</Button>
+                <span className="-mt-2 -mr-2 flex shrink-0">
+                  {c.link && <a className="sf-iconbtn" href={c.link} target="_blank" rel="noreferrer" aria-label={`เปิดเว็บวิชา ${c.name}`} title="เปิดเว็บวิชา"><Icon name="link" /></a>}
+                  <IconButton icon="pencil" label={`แก้ไข ${c.name}`} onClick={() => openForm({ kind: 'course', item: c })} />
+                </span>
               </div>
               <ul className="grid gap-1 text-sm">
                 {slots.map((s) => (
                   <li key={s.id} className="flex gap-3">
-                    <span className="w-20 shrink-0">{DAYS[s.day]}</span>
+                    <abbr className="w-6 shrink-0 no-underline" title={`วัน${DAYS[s.day]}`}>{DAYS_SHORT[s.day]}</abbr>
                     <span className="font-mono text-[13px]">{s.starts_at.slice(0, 5)}–{s.ends_at.slice(0, 5)}</span>
                     <span className="truncate text-ink-muted">{s.mode === 'online' ? 'ออนไลน์' : s.room}</span>
                   </li>
@@ -41,11 +44,12 @@ export function Courses() {
                 {!slots.length && <li className="text-ink-muted">ยังไม่มีคาบเรียน</li>}
               </ul>
               <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-sm">
-                <span className="text-ink-muted">{open[0] ? `งานถัดไป ${relativeDue(open[0].due_at, now, data.profile.timezone)}` : 'ไม่มีงานค้าง'}</span>
+                <span className="inline-flex items-center gap-1.5 text-ink-muted" title="งานถัดไป">
+                  <Icon name={open[0] ? 'tasks' : 'check-circle'} size={16} label={open[0] ? 'งานถัดไป' : undefined} />{open[0] ? relativeDue(open[0].due_at, now, data.profile.timezone) : 'ไม่มีงานค้าง'}
+                </span>
                 <span className="-mr-2 flex">
-                  {c.link && <a className="sf-btn sf-btn-ghost sf-btn-sm" href={c.link} target="_blank" rel="noreferrer">เปิดเว็บวิชา</a>}
-                  <Button variant="ghost" size="sm" onClick={() => openForm({ kind: 'slot', courseId: c.id })}><Icon name="clock" />เพิ่มคาบ</Button>
-                  <Button variant="ghost" size="sm" onClick={() => openForm({ kind: 'task', courseId: c.id })}><Icon name="tasks" />เพิ่มงาน</Button>
+                  <Button variant="ghost" size="sm" icon="plus" aria-label={`เพิ่มคาบ ${c.name}`} onClick={() => openForm({ kind: 'slot', courseId: c.id })}>คาบ</Button>
+                  <Button variant="ghost" size="sm" icon="plus" aria-label={`เพิ่มงาน ${c.name}`} onClick={() => openForm({ kind: 'task', courseId: c.id })}>งาน</Button>
                 </span>
               </div>
             </li>

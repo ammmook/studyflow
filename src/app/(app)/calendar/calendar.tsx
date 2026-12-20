@@ -11,7 +11,8 @@ import { Agenda, ITEM_TYPE } from '@/components/agenda';
 import { useApp } from '@/components/app-provider';
 import { Button, IconButton } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/feedback';
-import { Select } from '@/components/ui/form';
+import { Filters } from '@/components/ui/filters';
+import { Field, Select } from '@/components/ui/form';
 import { Icon } from '@/components/ui/icon';
 import { SegmentedControl } from '@/components/ui/tabs';
 import { useOpenItem } from '@/hooks';
@@ -115,17 +116,17 @@ export function Calendar() {
           <IconButton icon="chevron-right" label="ถัดไป" onClick={() => go('next')} />
           <Button variant="secondary" size="sm" onClick={() => go('today')}>วันนี้</Button>
         </div>
-        <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
-          <div className="grid min-w-0 grid-cols-2 gap-2 max-sm:w-full sm:w-[600px] sm:max-w-full sm:grid-cols-4">
-            <Select aria-label="กรองตามประเภท" value={type} onChange={(e) => setType(e.target.value as keyof typeof TYPES)}
-              options={Object.entries(TYPES).map(([value, label]) => ({ value, label }))} />
-            <Select aria-label="กรองตามรายวิชา" value={course} onChange={(e) => setCourse(e.target.value)}
-              options={[{ value: '', label: 'ทุกวิชา' }, ...data.courses.map((c) => ({ value: c.id, label: c.name }))]} />
-            <Select aria-label="กรองงานตามสถานะ" value={status} onChange={(e) => setStatus(e.target.value)}
-              options={[{ value: '', label: 'ทุกสถานะ' }, ...Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))]} />
-            <Select aria-label="กรองงานตามความสำคัญ" value={priority} onChange={(e) => setPriority(e.target.value)}
-              options={[{ value: '', label: 'ทุกความสำคัญ' }, ...Object.entries(PRIORITY_LABEL).map(([value, label]) => ({ value, label }))]} />
-          </div>
+        <div className="flex flex-row-reverse items-center gap-2 max-sm:w-full max-sm:justify-between">
+          <Filters count={[type, course, status, priority].filter(Boolean).length} onClear={() => { setType(''); setCourse(''); setStatus(''); setPriority(''); }}>
+            <Field label="ประเภท"><Select value={type} onChange={(e) => setType(e.target.value as keyof typeof TYPES)}
+              options={Object.entries(TYPES).map(([value, label]) => ({ value, label }))} /></Field>
+            <Field label="รายวิชา"><Select value={course} onChange={(e) => setCourse(e.target.value)}
+              options={[{ value: '', label: 'ทุกวิชา' }, ...data.courses.map((c) => ({ value: c.id, label: c.name }))]} /></Field>
+            <Field label="สถานะงาน"><Select value={status} onChange={(e) => setStatus(e.target.value)}
+              options={[{ value: '', label: 'ทุกสถานะ' }, ...Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))]} /></Field>
+            <Field label="ความสำคัญ"><Select value={priority} onChange={(e) => setPriority(e.target.value)}
+              options={[{ value: '', label: 'ทุกความสำคัญ' }, ...Object.entries(PRIORITY_LABEL).map(([value, label]) => ({ value, label }))]} /></Field>
+          </Filters>
           <SegmentedControl label="มุมมองปฏิทิน" value={view} onChange={setView}
             options={[{ value: 'month', label: 'เดือน' }, { value: 'week', label: narrow ? '3 วัน' : 'สัปดาห์' }, { value: 'day', label: 'วัน' }, { value: 'list', label: 'รายการ' }]} />
         </div>

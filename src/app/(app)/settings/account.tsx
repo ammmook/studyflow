@@ -6,10 +6,10 @@ import { useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { useApp } from '@/components/app-provider';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Dialog } from '@/components/ui/dialog';
 import { Banner } from '@/components/ui/feedback';
 import { Field, Input } from '@/components/ui/form';
+import { Section } from '@/components/ui/section';
 import { signOut } from '@/lib/session';
 import { forgotSchema, resetSchema } from '@/lib/validations';
 
@@ -44,7 +44,7 @@ export function Account() {
   }
 
   return (
-    <Card title="บัญชี">
+    <Section icon="settings" title="บัญชี">
       <div>
         <Row title="อีเมล" hint={data.profile.email}><Button variant="secondary" size="sm" onClick={() => setOpen('email')}>เปลี่ยนอีเมล</Button></Row>
         <Row title="รหัสผ่าน" hint="ใช้อย่างน้อย 8 ตัวอักษร"><Button variant="secondary" size="sm" onClick={() => setOpen('password')}>เปลี่ยนรหัสผ่าน</Button></Row>
@@ -61,7 +61,7 @@ export function Account() {
         description="ภาคเรียน รายวิชา ตารางเรียน งาน และกิจกรรมทั้งหมดจะถูกลบและกู้คืนไม่ได้">
         <DeleteForm onClose={close} onConfirm={() => leave('/')} />
       </Dialog>
-    </Card>
+    </Section>
   );
 }
 

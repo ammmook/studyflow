@@ -54,20 +54,19 @@ const ROW = 'flex min-h-14 w-full items-center gap-3 rounded-[10px] border borde
 
 function AddMenu({ date }: { date?: string }) {
   const { openForm } = useApp();
-  const items: { icon: IconName; label: string; hint: string; form: FormRequest }[] = [
-    { icon: 'tasks', label: 'งานที่ต้องส่ง', hint: 'มีกำหนดส่ง', form: { kind: 'task', date } },
-    { icon: 'exam', label: 'วันสอบ', hint: 'เตือนล่วงหน้าก่อนสอบ', form: { kind: 'event', date, category: 'exam' } },
-    { icon: 'calendar', label: 'กิจกรรมหรือนัดหมาย', hint: 'ประชุมกลุ่ม ชมรม ธุระส่วนตัว', form: { kind: 'event', date } },
-    { icon: 'book', label: 'แผนอ่านหนังสือ', hint: 'กันเวลาอ่านไว้ในปฏิทิน', form: { kind: 'event', date, category: 'study' } },
-    { icon: 'clock', label: 'คาบเรียน', hint: 'ซ้ำทุกสัปดาห์จนจบภาคเรียน', form: { kind: 'slot' } },
-    { icon: 'book', label: 'รายวิชา', hint: 'รหัส ชื่อวิชา และอาจารย์', form: { kind: 'course' } },
+  const items: { icon: IconName; label: string; form: FormRequest }[] = [
+    { icon: 'tasks', label: 'งาน', form: { kind: 'task', date } },
+    { icon: 'exam', label: 'สอบ', form: { kind: 'event', date, category: 'exam' } },
+    { icon: 'calendar', label: 'นัดหมาย', form: { kind: 'event', date } },
+    { icon: 'read', label: 'อ่านหนังสือ', form: { kind: 'event', date, category: 'study' } },
+    { icon: 'clock', label: 'คาบเรียน', form: { kind: 'slot' } },
+    { icon: 'book', label: 'รายวิชา', form: { kind: 'course' } },
   ];
   return (
-    <div className="mt-2 grid gap-2">
+    <div className="mt-3 grid grid-cols-2 gap-3">
       {items.map((i) => (
-        <button key={i.label} type="button" className={ROW} onClick={() => openForm(i.form)}>
-          <Icon name={i.icon} size={22} className="text-brand" />
-          <span className="grid"><b className="font-medium">{i.label}</b><span className="text-[13px] leading-5 text-ink-muted">{i.hint}</span></span>
+        <button key={i.label} type="button" className="grid min-h-24 place-content-center justify-items-center gap-2 rounded-[14px] border border-line font-medium hover:border-line-strong hover:bg-subtle" onClick={() => openForm(i.form)}>
+          <Icon name={i.icon} size={28} className="text-brand" />{i.label}
         </button>
       ))}
     </div>

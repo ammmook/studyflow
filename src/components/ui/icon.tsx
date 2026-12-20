@@ -25,6 +25,10 @@ const PATHS = {
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   'chevron-left': 'm15 6-6 6 6 6',
   'chevron-right': 'm9 6 6 6-6 6',
+  pencil: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  link: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  filter: 'M4 6h16M7 12h10M10 18h4',
+  read: 'M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14',
   wave: 'M2 15c3 0 3-6 6-6s3 6 6 6 3-6 6-6h2'
 } as const;
 

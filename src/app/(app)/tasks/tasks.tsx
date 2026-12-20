@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { useApp } from '@/components/app-provider';
 import { PageHeader } from '@/components/app-shell';
 import { TaskItem } from '@/components/task-item';
-import { Button } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/feedback';
-import { Input, Select } from '@/components/ui/form';
+import { Filters } from '@/components/ui/filters';
+import { Field, Input, Select } from '@/components/ui/form';
 import { SegmentedControl } from '@/components/ui/tabs';
 import { addDays, toLocal } from '@/lib/date';
 import { displayStatus, isFinished, PRIORITY_RANK } from '@/lib/study';
@@ -21,6 +22,7 @@ export function Tasks({ initialShow }: { initialShow: Show }) {
   const [show, setShow] = useState<Show>(initialShow);
   const [course, setCourse] = useState('');
   const [sort, setSort] = useState<Sort>('due');
+  const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const tz = data.profile.timezone;
 
@@ -53,12 +55,15 @@ export function Tasks({ initialShow }: { initialShow: Show }) {
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <SegmentedControl label="แสดงงาน" value={show} onChange={setShow}
           options={[{ value: 'open', label: 'ยังไม่เสร็จ' }, { value: 'finished', label: 'ส่งแล้ว' }, { value: 'all', label: 'ทั้งหมด' }]} />
-        <div className="grid min-w-0 flex-1 basis-72 grid-cols-2 gap-3 sm:grid-cols-3 md:ml-auto md:max-w-2xl">
-          <Select aria-label="กรองตามรายวิชา" value={course} onChange={(e) => setCourse(e.target.value)}
-            options={[{ value: '', label: 'ทุกวิชา' }, ...data.courses.map((c) => ({ value: c.id, label: c.name }))]} />
-          <Select aria-label="เรียงลำดับ" value={sort} onChange={(e) => setSort(e.target.value as Sort)} options={Object.entries(SORT).map(([value, label]) => ({ value, label }))} />
-          <Input type="search" className="max-sm:col-span-2" aria-label="ค้นหางาน" placeholder="ค้นหางาน" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <div className="ml-auto flex gap-1">
+          <IconButton icon={searching ? 'x' : 'search'} label={searching ? 'ปิดการค้นหา' : 'ค้นหางาน'} aria-expanded={searching} onClick={() => { setSearching(!searching); setQuery(''); }} />
+          <Filters count={Number(course !== '') + Number(sort !== 'due')} onClear={() => { setCourse(''); setSort('due'); }}>
+            <Field label="รายวิชา"><Select value={course} onChange={(e) => setCourse(e.target.value)}
+            options={[{ value: '', label: 'ทุกวิชา' }, ...data.courses.map((c) => ({ value: c.id, label: c.name }))]} /></Field>
+            <Field label="เรียงลำดับ"><Select value={sort} onChange={(e) => setSort(e.target.value as Sort)} options={Object.entries(SORT).map(([value, label]) => ({ value, label }))} /></Field>
+          </Filters>
         </div>
+        {searching && <div className="w-full"><Input type="search" autoFocus aria-label="ค้นหางาน" placeholder="ค้นหางาน" value={query} onChange={(e) => setQuery(e.target.value)} /></div>}
       </div>
 
       <div className="grid gap-8">

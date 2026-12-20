@@ -43,6 +43,9 @@
   /* จอแคบ: ป้ายสถานะอยู่ใต้ชื่องาน ไม่ไปเบียดคอลัมน์ช่องติ๊ก */
   .sf-task-side { grid-column: 2; }
   @container (min-width: 600px) { .sf-task-side { grid-column: 3; } }
+  /* z-index ข้างในตารางและปฏิทินต้องไม่ทับแถบบนและเมนูล่าง */
+  .sf-tg, .sf-fc { isolation: isolate; }
+  .sf-prio-bars i:nth-child(4) { height: 16px; }
   .sf-tg-day[data-today][data-today] { color: var(--on-brand); background: var(--brand); }
   .sf-tg-day[data-wknd][data-empty]:not([data-today]) { color: var(--danger); }
   .sf-tg-grid { grid-template-rows: auto; }

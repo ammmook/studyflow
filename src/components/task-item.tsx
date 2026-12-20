@@ -1,19 +1,14 @@
 'use client';
 
 import type { CSSProperties } from 'react';
-import { Badge, ProgressBar, type Tone } from '@/components/ui/feedback';
+import { Badge } from '@/components/ui/feedback';
 import { CheckBox } from '@/components/ui/form';
-import { Icon, type IconName } from '@/components/ui/icon';
+import { Icon } from '@/components/ui/icon';
 import { relativeDue } from '@/lib/date';
 import { courseColor, displayStatus, isFinished, PRIORITY_LABEL, STATUS_LABEL } from '@/lib/study';
-import type { Course, DisplayStatus, Task } from '@/types';
+import type { Course, Task } from '@/types';
 
-const STATUS: Record<DisplayStatus, { tone: Tone | null; icon: IconName }> = {
-  todo: { tone: null, icon: 'clock' }, doing: { tone: 'info', icon: 'wave' }, review: { tone: 'info', icon: 'search' },
-  submitted: { tone: 'success', icon: 'check' }, done: { tone: 'success', icon: 'check-circle' },
-  overdue: { tone: 'danger', icon: 'alert' }, soon: { tone: 'warning', icon: 'clock' },
-};
-
+/** ป้ายสถานะแสดงเฉพาะที่ต้องรีบ ส่วนความสำคัญเป็นขีด 1–4 ขีด */
 export function TaskItem({ task, course, now, tz, onToggle, onOpen }: {
   task: Task; course?: Course; now: string; tz: string; onToggle: () => void; onOpen?: () => void;
 }) {
@@ -32,21 +27,18 @@ export function TaskItem({ task, course, now, tz, onToggle, onOpen }: {
         <div className="sf-task-meta">
           <span className="sf-task-due"><Icon name="clock" />{relativeDue(task.due_at, now, tz)}</span>
           {course && <span>{course.name}</span>}
+          {task.subtasks.length > 0 && <span className="inline-flex items-center gap-1" title="งานย่อย"><Icon name="tasks" label="งานย่อย" size={14} /><span className="font-mono">{done}/{task.subtasks.length}</span></span>}
         </div>
       </div>
       <div className="sf-task-side">
         {!finished && (
-          <span className="sf-prio" data-level={task.priority}>
-            <span className="sf-prio-bars" aria-hidden><i /><i /><i /></span><span className="sf-sr">ความสำคัญ</span>{PRIORITY_LABEL[task.priority]}
+          <span className="sf-prio" data-level={task.priority} title={`ความสำคัญ${PRIORITY_LABEL[task.priority]}`}>
+            <span className="sf-prio-bars" aria-hidden><i /><i /><i />{task.priority === 'urgent' && <i />}</span><span className="sf-sr">ความสำคัญ{PRIORITY_LABEL[task.priority]}</span>
           </span>
         )}
-        <Badge tone={STATUS[status].tone} icon={STATUS[status].icon}>{STATUS_LABEL[status]}</Badge>
+        {status === 'overdue' && <Badge tone="danger" icon="alert">{STATUS_LABEL.overdue}</Badge>}
+        {status === 'soon' && <Badge tone="warning" icon="clock">{STATUS_LABEL.soon}</Badge>}
       </div>
-      {task.subtasks.length > 0 && !finished && (
-        <div className="sf-task-prog">
-          <ProgressBar value={Math.round((done / task.subtasks.length) * 100)} label={`งานย่อย ${done}/${task.subtasks.length}`} color={courseColor(course)} />
-        </div>
-      )}
     </article>
   );
 }

@@ -27,16 +27,12 @@ export function Dashboard() {
   const overdue = count('overdue'), soon = count('soon');
   const queue = nextUp(data.tasks, now);
   const todayItems = calendarItems(data, now, today, addDays(today, 1));
-  const classCount = todayItems.filter((i) => i.type === 'class').length;
 
   const nextMonday = addDays(startOfWeek(today), 7);
   const nextWeek = open.filter((t) => {
     const due = toLocal(t.due_at, tz).slice(0, 10);
     return due >= nextMonday && due < addDays(nextMonday, 7);
   }).length;
-
-  const work = [overdue && `งานเลยกำหนด ${overdue} งาน`, soon && `งานใกล้ครบกำหนด ${soon} งาน`].filter(Boolean).join(' และ');
-  const summary = `วันนี้${classCount ? `คุณมีเรียน ${classCount} คาบ` : 'ไม่มีเรียน'}${work ? ` มี${work}` : ' และไม่มีงานเร่งด่วน'}`;
 
   if (!data.courses.length || !data.term) return <Setup />;
 
@@ -53,7 +49,6 @@ export function Dashboard() {
         <div className="min-w-0 flex-1 self-center p-4 sm:p-6">
           <p className="text-sm text-ink-muted">วัน{DAYS[weekday(today)]}ที่ {longDate(today)}</p>
           <h1 className="sf-dash-greet">สวัสดี {data.profile.full_name}</h1>
-          <p className="text-ink-muted">{summary}</p>
         </div>
         <div className="relative w-28 shrink-0 sm:w-64"><Scene name="desk" className="absolute inset-0 size-full object-cover" /></div>
       </div>
@@ -66,11 +61,11 @@ export function Dashboard() {
       </div>
 
       <dl className="mb-6 grid gap-px overflow-hidden rounded-[14px] border border-line bg-line sm:grid-cols-3">
-        <Fact label="สอบครั้งถัดไป">
+        <Fact icon="exam" label="สอบครั้งถัดไป">
           {exam ? <button type="button" className="text-left hover:underline" onClick={() => openForm({ kind: 'event', item: exam })}>{exam.title} {relativeDue(exam.starts_at, now, tz)}</button> : 'ยังไม่มีวันสอบ'}
         </Fact>
-        <Fact label="เวลาว่างถัดไปวันนี้">{free ? `${free.from}–${free.to}` : 'ไม่มีช่วงว่างก่อน 20:00'}</Fact>
-        <Fact label="รายวิชาในภาคเรียนนี้"><Link href="/courses" className="hover:underline">{data.courses.length} วิชา</Link></Fact>
+        <Fact icon="clock" label="เวลาว่างถัดไปวันนี้">{free ? `ว่าง ${free.from}–${free.to}` : 'วันนี้ไม่มีช่วงว่าง'}</Fact>
+        <Fact icon="book" label="รายวิชาในภาคเรียนนี้"><Link href="/courses" className="hover:underline">{data.courses.length} วิชา</Link></Fact>
       </dl>
 
       <div className="sf-dash-grid">
@@ -116,8 +111,8 @@ export function Dashboard() {
   );
 }
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return <div className="bg-surface px-4 py-3"><dt className="text-[13px] text-ink-muted">{label}</dt><dd className="font-medium">{children}</dd></div>;
+function Fact({ icon, label, children }: { icon: IconName; label: string; children: ReactNode }) {
+  return <div className="flex items-center gap-3 bg-surface px-4 py-3" title={label}><dt className="shrink-0 text-brand"><Icon name={icon} size={20} label={label} /></dt><dd className="min-w-0 font-medium">{children}</dd></div>;
 }
 
 function Stat({ label, value, icon, tone, href }: { label: string; value: number; icon: IconName; tone?: Tone; href: string }) {

@@ -7,8 +7,9 @@ import { useForm } from 'react-hook-form';
 import { useApp } from '@/components/app-provider';
 import { Avatar, PageHeader } from '@/components/app-shell';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Check, Field, Input, Select, Switch } from '@/components/ui/form';
+import { Icon } from '@/components/ui/icon';
+import { Section } from '@/components/ui/section';
 import { profileSchema, TIMEZONES, type ProfileInput } from '@/lib/validations';
 import type { Profile } from '@/types';
 import { Account } from './account';
@@ -42,7 +43,7 @@ export function Settings() {
   return (
     <div className="mx-auto grid max-w-3xl gap-4">
       <PageHeader title="ตั้งค่า" />
-      <Card title="โปรไฟล์">
+      <Section icon="user" title="โปรไฟล์">
         <div className="mb-5 flex items-center gap-4">
           <span className="grid size-16 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-2xl font-semibold"><Avatar /></span>
           <div className="flex flex-wrap gap-2">
@@ -60,9 +61,9 @@ export function Settings() {
           </div>
           <Button type="submit" className="mt-4">บันทึกโปรไฟล์</Button>
         </form>
-      </Card>
+      </Section>
 
-      <Card title="การแจ้งเตือน">
+      <Section icon="bell" title="การแจ้งเตือน">
         <div className="grid gap-5">
           <Switch label="ส่งอีเมลเตือน" description="เวอร์ชันตัวอย่างยังไม่ส่งอีเมลจริง การเตือนในเว็บใช้งานได้" checked={p.email_enabled} onChange={(email_enabled) => save({ email_enabled })} />
           <fieldset>
@@ -95,11 +96,11 @@ export function Settings() {
             </div>
           )}
         </div>
-      </Card>
+      </Section>
 
-      <Card title="ภาคเรียน" action={<Button variant="secondary" size="sm" onClick={() => openForm({ kind: 'terms' })}>จัดการภาคเรียน</Button>}>
-        <p className="text-ink-muted">เพิ่มภาคเรียนใหม่ แก้วันที่ หรือสลับไปดูข้อมูลภาคเรียนเก่า</p>
-      </Card>
+      <button type="button" className="flex min-h-16 items-center gap-3 rounded-[14px] border border-line bg-surface px-4 text-left sm:px-5" onClick={() => openForm({ kind: 'terms' })}>
+        <Icon name="calendar" size={22} className="text-brand" /><span className="flex-1 font-semibold">ภาคเรียน</span><Icon name="chevron-right" size={20} className="text-ink-muted" />
+      </button>
       {!guest && <Account />}
       <p className="text-sm"><Link href="/privacy" className="text-brand underline underline-offset-2">นโยบายความเป็นส่วนตัว</Link></p>
     </div>
