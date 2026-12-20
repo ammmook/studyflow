@@ -230,6 +230,11 @@ revoke execute on function public.studyflow_handle_new_user() from public, anon,
 create trigger studyflow_on_auth_user_created after insert on auth.users
   for each row execute function public.studyflow_handle_new_user();
 
+-- ผู้ใช้ที่มีอยู่ก่อนรัน migration นี้ (โปรเจกต์ Supabase ที่ใช้ร่วมกับแอปอื่น) ยังไม่มีโปรไฟล์ จึงเติมให้
+insert into public.studyflow_profiles (id, full_name)
+select u.id, left(coalesce(u.raw_user_meta_data ->> 'full_name', ''), 80) from auth.users u
+where not exists (select 1 from public.studyflow_profiles p where p.id = u.id);
+
 -- สลับภาคเรียนปัจจุบันในคำสั่งเดียว (ทำงานภายใต้ RLS ของผู้เรียก)
 create function public.studyflow_set_current_term(p_term_id uuid) returns void
 language plpgsql security invoker set search_path = '' as $$

@@ -1,6 +1,7 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { Resend } from 'resend';
+import { render } from '@react-email/components';
+import nodemailer from 'nodemailer';
 import { relativeDue } from '@/lib/date';
 import { inQuietHours, reminderBucket } from '../reminder-rules';
 import type { Profile } from '@/types';
@@ -82,10 +83,11 @@ async function remindUser(db: SupabaseClient, p: Profile, tasks: OpenTask[], now
 }
 
 async function sendEmail(db: SupabaseClient, p: Profile, due: Due[], now: string): Promise<boolean> {
-  const key = process.env.RESEND_API_KEY;
+  const user = process.env.GMAIL_USER;
+  const pass = process.env.GMAIL_APP_PASSWORD;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
-  if (!key) {
-    console.error('RESEND_API_KEY is not configured');
+  if (!user || !pass) {
+    console.error('GMAIL_USER / GMAIL_APP_PASSWORD is not configured');
     return false;
   }
   const { data } = await db.auth.admin.getUserById(p.id);
@@ -94,14 +96,19 @@ async function sendEmail(db: SupabaseClient, p: Profile, due: Due[], now: string
     title: task.title, course: task.course?.name ?? '', due: relativeDue(task.due_at, now, p.timezone),
     overdue: bucket < 0, url: `${siteUrl}/tasks?open=${task.id}`,
   }));
-  const { error } = await new Resend(key).emails.send({
-    from: process.env.EMAIL_FROM ?? 'StudyFlow <onboarding@resend.dev>',
-    to: data.user.email,
-    subject: items.length === 1 ? `${items[0].title} ${items[0].overdue ? 'เลยกำหนดแล้ว' : `กำหนดส่ง ${items[0].due}`}` : `มีงานที่ต้องดู ${items.length} งาน`,
-    react: <ReminderEmail name={p.full_name} items={items} siteUrl={siteUrl} />,
-  });
-  if (error) console.error('reminder email failed', error.name);
-  return !error;
+  try {
+    // Gmail เขียนที่อยู่ผู้ส่งทับเป็นบัญชีที่ล็อกอินเสมอ จึงตั้งชื่อผู้ส่งได้อย่างเดียว
+    await nodemailer.createTransport({ service: 'gmail', auth: { user, pass } }).sendMail({
+      from: `StudyFlow <${user}>`,
+      to: data.user.email,
+      subject: items.length === 1 ? `${items[0].title} ${items[0].overdue ? 'เลยกำหนดแล้ว' : `กำหนดส่ง ${items[0].due}`}` : `มีงานที่ต้องดู ${items.length} งาน`,
+      html: await render(<ReminderEmail name={p.full_name} items={items} siteUrl={siteUrl} />),
+    });
+    return true;
+  } catch (e) {
+    console.error('reminder email failed', e instanceof Error ? e.message : e);
+    return false;
+  }
 }
 
 export async function sendReminders(db: SupabaseClient, now = new Date().toISOString()) {

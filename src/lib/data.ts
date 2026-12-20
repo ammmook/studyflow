@@ -3,7 +3,7 @@ import { cache } from 'react';
 import { connection } from 'next/server';
 import type { AppData, ClassSlot, Course, Profile, StudyEvent, Task, Term } from '@/types';
 import { sampleData } from './sample';
-import { createUserClient, supabaseReady } from './supabase/server';
+import { createAdminClient, createUserClient, supabaseReady } from './supabase/server';
 
 const hm = (t: string) => t.slice(0, 5); // Postgres time -> HH:mm
 const iso = (t: string) => new Date(t).toISOString();
@@ -16,12 +16,20 @@ export const getAppData = cache(async (): Promise<AppData> => {
   const { data: auth } = await db.auth.getUser();
   if (!auth.user) return sampleData();
 
-  const [profileRow, terms] = await Promise.all([
-    db.from('studyflow_profiles').select('*').eq('id', auth.user.id).single(),
+  const loadProfile = () => db.from('studyflow_profiles').select('*').eq('id', auth.user.id).maybeSingle();
+  const [first, terms] = await Promise.all([
+    loadProfile(),
     db.from('studyflow_academic_terms').select('*').order('starts_on', { ascending: false }),
   ]);
+  let profileRow = first;
+  // บัญชีที่สมัครจากเว็บอื่นในโปรเจกต์เดียวกัน หรือเคยลบข้อมูล StudyFlow ไปแล้ว จะยังไม่มีโปรไฟล์ จึงสร้างให้ตอนเข้าใช้
+  if (!profileRow.data && !profileRow.error) {
+    const name = String(auth.user.user_metadata?.full_name ?? '').slice(0, 80);
+    const { error } = await createAdminClient().from('studyflow_profiles').upsert({ id: auth.user.id, full_name: name }, { ignoreDuplicates: true });
+    if (!error) profileRow = await loadProfile();
+  }
   const baseError = profileRow.error ?? terms.error;
-  if (baseError) throw new Error(`load failed: ${baseError.message}`);
+  if (baseError || !profileRow.data) throw new Error(`load failed: ${baseError?.message ?? 'no profile'}`);
 
   const { read_notifications, ...p } = profileRow.data;
   const profile: Profile = {

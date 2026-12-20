@@ -41,7 +41,9 @@ export async function signup(input: z.input<typeof signupSchema>): Promise<Resul
     console.error('signup failed', error.code);
     return { error: 'สมัครไม่สำเร็จ ลองใหม่อีกครั้ง' };
   }
-  return {};
+  // ไม่มีอีเมลยืนยัน (ปิด Confirm email ใน Supabase) จึงล้าง session ที่สมัครสร้างให้ แล้วให้ล็อกอินเอง
+  await db.auth.signOut();
+  redirect('/login');
 }
 
 export async function requestReset(input: z.input<typeof forgotSchema>): Promise<Result> {
@@ -91,7 +93,14 @@ export async function saveReminders(input: RemindInput): Promise<Result> {
 
 export async function deleteAccount(): Promise<Result> {
   const result = await mutate(z.null(), null, async (db, _v, userId) => {
-    const { error } = await createAdminClient().auth.admin.deleteUser(userId);
+    // ลบเฉพาะข้อมูล StudyFlow ของคนนี้ ไม่ลบบัญชี auth เพราะ Supabase โปรเจกต์นี้ใช้ร่วมกับเว็บอื่น
+    // ลบภาคเรียนแล้ว course, slot, task, subtask, event ถูกลบตามด้วย cascade
+    const admin = createAdminClient();
+    for (const t of ['studyflow_notifications', 'studyflow_reminders', 'studyflow_academic_terms'] as const) {
+      const { error } = await admin.from(t).delete().eq('user_id', userId);
+      if (error) return { error };
+    }
+    const { error } = await admin.from('studyflow_profiles').delete().eq('id', userId);
     if (!error) await db.auth.signOut({ scope: 'local' });
     return { error };
   });

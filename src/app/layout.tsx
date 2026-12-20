@@ -14,7 +14,7 @@ export const viewport: Viewport = { themeColor: '#ffffff', viewportFit: 'cover' 
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="th" className={`${thai.variable} ${mono.variable}`} data-scroll-behavior="smooth">
+    <html lang="th" className={`${thai.variable} ${mono.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

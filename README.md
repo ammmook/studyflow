@@ -22,7 +22,7 @@ npm run build
 - `src/lib/data.ts` โหลดข้อมูลของผู้ใช้ทั้งภาคเรียนครั้งเดียว (ผู้เยี่ยมชมได้ `src/lib/sample.ts`)
 - `src/components/app-provider.tsx` จุดเดียวที่แก้ข้อมูลในหน้าจอ แล้วส่งไปบันทึกผ่าน `src/actions`
 - `src/actions` Server Actions: `account.ts` บัญชีและการตั้งค่า, `study.ts` ภาคเรียน รายวิชา ตาราง งาน กิจกรรม
-- `src/app/api/reminders` งานส่งอีเมลเตือน Vercel Cron เรียกตาม `vercel.json` ต้องมี `CRON_SECRET` และ `RESEND_API_KEY`
+- `src/app/api/reminders` งานส่งอีเมลเตือน Vercel Cron เรียกตาม `vercel.json` ต้องมี `CRON_SECRET`, `GMAIL_USER` และ `GMAIL_APP_PASSWORD` (ส่งผ่าน Gmail SMTP)
 - `src/app/api/export` ดาวน์โหลดข้อมูลของผู้ใช้เป็น JSON
 - `src/proxy.ts` ต่ออายุ session ของ Supabase
 - `supabase/migrations` โครงสร้างฐานข้อมูล ทุกตารางขึ้นต้นด้วย `studyflow_`
