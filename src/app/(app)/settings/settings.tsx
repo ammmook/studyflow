@@ -20,6 +20,24 @@ const ZONE_LABEL: Record<(typeof TIMEZONES)[number], string> = {
   'Europe/London': 'ลอนดอน', 'Europe/Berlin': 'เบอร์ลิน', 'America/New_York': 'นิวยอร์ก', 'America/Los_Angeles': 'ลอสแอนเจลิส',
 };
 
+/** ย่อรูปเป็นสี่เหลี่ยมจัตุรัส 256px ก่อนส่ง เพราะ Server Action รับข้อมูลได้ไม่เกิน 1 MB และรูปโปรไฟล์ไม่ต้องใหญ่กว่านี้ */
+function toAvatar(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const side = Math.min(img.width, img.height);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 256;
+      canvas.getContext('2d')!.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+      resolve(canvas.toDataURL('image/webp', 0.85)); // เบราว์เซอร์ที่ไม่รองรับ webp จะได้ png แทน ซึ่งสคีมายอมรับทั้งคู่
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable image')); };
+    img.src = url;
+  });
+}
+
 export function Settings() {
   const { data, guest, patch, toast, openForm } = useApp();
   const file = useRef<HTMLInputElement>(null);
@@ -35,9 +53,9 @@ export function Settings() {
     e.target.value = '';
     if (!picked) return;
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(picked.type) || picked.size > 2_000_000) return toast('ใช้รูป PNG, JPG หรือ WebP ขนาดไม่เกิน 2 MB');
-    const reader = new FileReader();
-    reader.onload = () => { save({ avatar: String(reader.result) }); toast('เปลี่ยนรูปแล้ว'); };
-    reader.readAsDataURL(picked);
+    toAvatar(picked)
+      .then((avatar) => { save({ avatar }); toast('เปลี่ยนรูปแล้ว'); })
+      .catch(() => toast('อ่านรูปไม่ได้ ลองรูปอื่น'));
   }
 
   return (

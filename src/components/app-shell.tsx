@@ -89,9 +89,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="sf-shell">
       <a href="#main" className="sr-only z-50 rounded-md bg-ink px-4 py-2 text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-2">ข้ามไปยังเนื้อหา</a>
       <div className="sf-shell-grid min-h-dvh">
-        <aside className="sf-side"><Logo /><TermButton /><NavLinks /></aside>
+        <aside className="sf-side"><Logo href="/dashboard" /><TermButton /><NavLinks /></aside>
         <header className="sf-top">
-          <Logo />
+          <Logo href="/dashboard" />
           <div className="sf-top-title" />
           <button type="button" className="sf-btn sf-btn-secondary max-lg:hidden" onClick={() => openForm({ kind: 'add' })}><Icon name="plus" />เพิ่มรายการ</button>
           <Link href="/schedule" className="sf-iconbtn sf-top-schedule" aria-label="ตารางเรียน"><Icon name="clock" /></Link>
