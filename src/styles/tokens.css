@@ -1,0 +1,126 @@
+/* StudyFlow — generated from tokens.json */
+:root, [data-theme="light"] {
+  --surface: #ffffff; /* พื้นหลังหน้าเว็บและการ์ดทั้งหมด — ระบบนี้ใช้พื้นขาวเป็นหลัก */
+  --surface-subtle: #f6f7f9; /* พื้นของ sidebar, แถวที่ hover, ช่องกรอกที่ disabled */
+  --surface-sunken: #eef0f3; /* ราง progress bar, พื้น segmented control */
+  --line: #e3e6ea; /* เส้นขอบการ์ดและเส้นแบ่ง (hairline 1px) */
+  --line-strong: #c4cad2; /* ขอบช่องกรอกข้อมูลและ checkbox (≥3:1 บน surface) */
+  --ink: #14181f; /* ข้อความหลักบน surface และ surface-subtle */
+  --ink-muted: #566070; /* ข้อความรอง เช่น ชื่อวิชา เวลา คำอธิบาย (6:1 บน surface) */
+  --ink-subtle: #6b7482; /* placeholder และ caption ขนาดเล็ก (4.7:1 บน surface) */
+  --brand: #0d7a63; /* สีหลักของ StudyFlow: ปุ่มหลัก ลิงก์ เมนูที่เลือก (5.3:1 บน surface) */
+  --brand-strong: #095c4b; /* สถานะ hover/pressed ของปุ่มหลัก และข้อความบน brand-soft */
+  --brand-soft: #e4f3ee; /* พื้นเมนูที่เลือก ป้ายแบรนด์ ไฮไลต์วันนี้ในปฏิทิน */
+  --on-brand: #ffffff; /* ข้อความบนพื้น brand และ brand-strong */
+  --accent: #f2a93b; /* สีเน้นอบอุ่น ใช้เป็นพื้นตกแต่ง/ไอคอนเท่านั้น ห้ามใช้เป็นสีตัวอักษรบนพื้นขาว */
+  --focus: #0d7a63; /* วงแหวนโฟกัสคีย์บอร์ด 2px ห่างจากขอบ 2px */
+  --danger: #c03a21; /* เลยกำหนด ลบ ข้อผิดพลาด (5.2:1 บน surface) */
+  --danger-soft: #fdece8; /* พื้นป้าย 'เลยกำหนด' และกล่องแจ้งข้อผิดพลาด; ข้อความใช้ danger */
+  --warning: #975700; /* ใกล้ครบกำหนด ความสำคัญสูง (5.4:1 บน surface, 4.9:1 บน warning-soft) */
+  --warning-soft: #fff3dd; /* พื้นป้าย 'ใกล้ครบกำหนด' */
+  --success: #1d7638; /* ส่งแล้ว เสร็จสิ้น ส่งตรงเวลา (5.6:1 บน surface) */
+  --success-soft: #e6f4ea; /* พื้นป้าย 'ส่งแล้ว/เสร็จสิ้น' */
+  --info: #1f5dbb; /* กำลังทำ รอตรวจสอบ ข้อมูลทั่วไป (6:1 บน surface) */
+  --info-soft: #e8effb; /* พื้นป้าย 'กำลังทำ' และกล่องข้อมูล */
+  --course-1: #0d7a63; /* สีประจำรายวิชา #1 (แถบซ้ายของคาบ/งาน + จุดสี) */
+  --course-2: #3b63c9; /* สีประจำรายวิชา #2 */
+  --course-3: #c2581c; /* สีประจำรายวิชา #3 */
+  --course-4: #8a4fb8; /* สีประจำรายวิชา #4 */
+  --course-5: #b8336a; /* สีประจำรายวิชา #5 */
+  --course-6: #5f7a12; /* สีประจำรายวิชา #6 */
+  --shadow-sm: 0 1px 2px rgba(20,24,31,.06); /* การ์ดบนพื้นขาว (คู่กับเส้นขอบ line) */
+  --shadow-lg: 0 12px 32px rgba(20,24,31,.14); /* dialog, dropdown, ปุ่ม Quick Add */
+}
+:root {
+  --space-1: 4px; /* ระยะไอคอนกับข้อความในป้าย */
+  --space-2: 8px; /* ระยะภายในชิป, ช่องว่างระหว่างปุ่ม */
+  --space-3: 12px; /* padding แถวรายการงาน */
+  --space-4: 16px; /* padding การ์ดบนมือถือ, ขอบหน้าจอมือถือ */
+  --space-5: 20px; /* padding การ์ดบนจอกว้าง */
+  --space-6: 24px; /* ระยะระหว่างการ์ดบนแท็บเล็ต/เดสก์ท็อป, ขอบหน้าจอเดสก์ท็อป */
+  --space-8: 32px; /* ระยะระหว่างส่วนของหน้า */
+  --space-12: 48px; /* ระยะในหน้า empty state */
+  --radius-sm: 6px; /* checkbox, ป้ายสถานะ */
+  --radius-md: 10px; /* ปุ่ม ช่องกรอก รายการงาน */
+  --radius-lg: 14px; /* การ์ด, dialog */
+  --radius-xl: 20px; /* แผงใหญ่และ bottom sheet บนมือถือ */
+  --radius-pill: 999px; /* ชิปรายวิชา, progress bar, ปุ่ม FAB */
+  --bp-sm: 480px; /* มือถือแนวนอน: การ์ดสรุปเป็น 2 คอลัมน์ */
+  --bp-md: 720px; /* แท็บเล็ต: แถบนำทางด้านล่างกลายเป็นแถบบน, ฟอร์ม 2 คอลัมน์ */
+  --bp-lg: 960px; /* เดสก์ท็อป: แสดง sidebar, ตารางเรียนเป็นกริดรายสัปดาห์ */
+  --bp-xl: 1280px; /* จอกว้าง: Dashboard 3 คอลัมน์ */
+  --font-sans: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --text-display: 600 32px/40px var(--font-sans);
+  --text-h1: 600 24px/32px var(--font-sans);
+  --text-h2: 600 19px/28px var(--font-sans);
+  --text-h3: 600 16px/24px var(--font-sans);
+  --text-body: 400 15px/24px var(--font-sans);
+  --text-body-sm: 400 13px/20px var(--font-sans);
+  --text-caption: 500 12px/16px var(--font-sans);
+  --text-stat: 600 28px/32px var(--font-mono);
+  --text-time: 500 12px/16px var(--font-mono);
+}
+.display {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.h1 {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.h2 {
+  font-family: var(--font-sans);
+  font-size: 19px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.h3 {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-sm {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.stat {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}

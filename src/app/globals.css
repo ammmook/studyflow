@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@import "../styles/tokens.css" layer(base);
+@import "../styles/components.css" layer(components);
+
+/* ต่อ token ของดีไซน์ซิสเต็มเข้ากับ Tailwind เช่น text-ink-muted, bg-brand-soft */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-subtle: var(--surface-subtle);
+  --color-sunken: var(--surface-sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-sans: var(--font-plex-thai), "Noto Sans Thai", system-ui, sans-serif;
+}
+
+:root {
+  --font-sans: var(--font-plex-thai), "Noto Sans Thai", system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), var(--font-plex-thai), ui-monospace, monospace;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { text-wrap: pretty; }
+  h1, h2, h3 { text-wrap: balance; }
+  button:not(:disabled), summary, select { cursor: pointer; }
+  a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+}
+
+/* ส่วนที่เพิ่มจากดีไซน์ซิสเต็ม */
+@layer components {
+  /* iOS ซูมหน้าจอเองเมื่อช่องกรอกเล็กกว่า 16px */
+  @media (pointer: coarse) { .sf-input { font-size: 16px; min-height: 44px; } .sf-seg button { height: 38px; } }
+  .sf-side { position: sticky; top: 0; height: 100dvh; overflow-y: auto; }
+  /* จอแคบ: ป้ายสถานะอยู่ใต้ชื่องาน ไม่ไปเบียดคอลัมน์ช่องติ๊ก */
+  .sf-task-side { grid-column: 2; }
+  @container (min-width: 600px) { .sf-task-side { grid-column: 3; } }
+  .sf-tg-day[data-today][data-today] { color: var(--on-brand); background: var(--brand); }
+  .sf-tg-day[data-wknd][data-empty]:not([data-today]) { color: var(--danger); }
+  .sf-tg-grid { grid-template-rows: auto; }
+  .sf-task-open { font: inherit; text-align: left; color: inherit; }
+  .sf-task-open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .sf-task-open:focus-visible { outline: none; }
+  .sf-task:has(.sf-task-open:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .sf-task .sf-check { position: relative; z-index: 1; margin: -11px; padding: 11px; }
+  @container (min-width: 520px) { .sf-dialog-wide { max-width: 600px; } }
+}
+
+/* ---------- FullCalendar ให้หน้าตาตรงกับ MonthCalendar ของดีไซน์ซิสเต็ม ---------- */
+.sf-fc { --fc-border-color: var(--line); --fc-today-bg-color: transparent; --fc-page-bg-color: var(--surface); --fc-now-indicator-color: var(--danger); --fc-event-bg-color: transparent; --fc-event-border-color: transparent; --fc-event-selected-overlay-color: transparent; }
+.sf-fc .fc { font-size: 13px; }
+.sf-fc .fc a { color: inherit; text-decoration: none; }
+.sf-fc .fc-col-header-cell { border-inline: 0; background: var(--surface); }
+.sf-fc .fc-col-header-cell-cushion { padding: 8px 4px; font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+.sf-fc .fc-day-sat, .sf-fc .fc-day-sun { background: var(--surface-subtle); }
+.sf-fc .fc-daygrid-day { cursor: pointer; }
+.sf-fc .fc-daygrid-day:hover { background: var(--brand-soft); }
+.sf-fc .fc-daygrid-day.is-selected { background: color-mix(in srgb, var(--brand-soft) 60%, var(--surface)); }
+.sf-fc .fc-daygrid-day-top { flex-direction: row; }
+.sf-fc .fc-daygrid-day-number { padding: 5px; }
+.sf-fc .sf-mnum { width: 26px; height: 26px; }
+.sf-fc .fc-day-today .sf-mnum { color: var(--brand); box-shadow: inset 0 0 0 1.5px var(--brand); }
+.sf-fc .is-selected .sf-mnum { background: var(--brand); color: var(--on-brand); box-shadow: none; }
+.sf-fc .fc-event, .sf-fc .fc-event:hover { background: none; border: 0; box-shadow: none; }
+.sf-fc .fc-daygrid-event { margin-top: 2px; white-space: nowrap; }
+.sf-fc .fc-daygrid-more-link { padding: 2px 6px; font-size: 12px; color: var(--ink-muted); }
+.sf-fc .fc-timegrid-slot { height: 28px; }
+.sf-fc .fc-timegrid-slot-label { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+.sf-fc .fc-timegrid-axis-cushion { font-size: 11px; color: var(--ink-muted); }
+.sf-fc .fc-timegrid-event .fc-event-main { padding: 0; }
+.sf-fc .fc-timegrid-col.fc-day-today { background: color-mix(in srgb, var(--brand-soft) 50%, var(--surface)); }
+.sf-fc .fc-list { border-radius: var(--radius-lg); overflow: hidden; }
+.sf-fc .fc-list-day-cushion { background: var(--surface-subtle); font-weight: 600; }
+.sf-fc .fc-list-event-time { font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); }
+.sf-fc .fc-list-event-graphic { display: none; }
+.sf-fc .fc-list-event:hover td { background: var(--surface-subtle); }
+
+.sf-ev { display: flex; align-items: center; gap: 4px; min-width: 0; height: 100%; padding: 2px 6px; border-radius: 6px; overflow: hidden; font-size: 12px; line-height: 18px; font-weight: 500; background: color-mix(in srgb, var(--c) 20%, #fff); color: color-mix(in srgb, var(--c) 55%, var(--ink)); }
+.fc-event:hover .sf-ev { background: color-mix(in srgb, var(--c) 28%, #fff); }
+.sf-ev .sf-icon { width: 12px; height: 12px; }
+.sf-ev span { overflow: hidden; text-overflow: ellipsis; }
+.sf-ev[data-done] span { text-decoration: line-through; }
+.fc-timegrid-event .sf-ev { align-items: flex-start; white-space: normal; }
+.fc-timegrid-event .sf-ev .sf-icon { margin-top: 3px; }
+.fc-list-event .sf-ev { display: inline-flex; height: auto; font-size: 14px; padding: 4px 8px; line-height: 20px; }
+
+/* มือถือ: ช่องวันแสดงจุดสี รายการเต็มอยู่ในแผงด้านล่าง */
+@media (max-width: 639px) {
+  .sf-fc .fc-dayGridMonth-view .fc-daygrid-day-events { display: none; }
+  .sf-fc .fc-dayGridMonth-view .fc-daygrid-day-frame { min-height: 50px; }
+  .sf-fc .fc-dayGridMonth-view .fc-daygrid-day-top { justify-content: center; }
+  .sf-fc .fc-dayGridMonth-view .fc-scrollgrid { border: 0; }
+  .sf-fc .fc-dayGridMonth-view td { border-inline: 0; }
+}
+@media (min-width: 640px) {
+  .sf-fc .sf-mdots { display: none; }
+  .sf-fc .fc-dayGridMonth-view .fc-daygrid-day-frame { min-height: 116px; }
+}
