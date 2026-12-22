@@ -51,7 +51,7 @@ export function EmptyState({ art = 'empty', scene, title, children, action, comp
 export function ProgressBar({ value, label, color }: { value: number; label: ReactNode; color?: string }) {
   return (
     <div className="sf-progress">
-      <div className="sf-progress-top"><span className="min-w-0 truncate">{label}</span><b>{value}%</b></div>
+      <div className="sf-progress-top"><span className="min-w-0 truncate" title={typeof label === 'string' ? label : undefined}>{label}</span><b>{value}%</b></div>
       <div className="sf-progress-track" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}
         aria-label={typeof label === 'string' ? label : 'ความคืบหน้า'}>
         <div className="sf-progress-fill" style={{ width: `${value}%`, '--c': color } as CSSProperties} />

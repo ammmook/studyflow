@@ -93,7 +93,7 @@ select.sf-input { appearance: none; padding-right: 36px; background-image: url("
 .sf-stat-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
 
 /* ---------- ProgressBar ---------- */
-.sf-progress { display: grid; gap: 6px; }
+.sf-progress { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; } /* minmax(0, …): ชื่อวิชายาวต้องหดตามการ์ด ไม่ดันแถวให้ล้นออกนอกกรอบ */
 .sf-progress-top { display: flex; justify-content: space-between; gap: var(--space-2); font-size: 13px; line-height: 20px; color: var(--ink-muted); }
 .sf-progress-top b { font-family: var(--font-mono); font-weight: 600; color: var(--ink); }
 .sf-progress-track { height: 8px; border-radius: var(--radius-pill); background: var(--surface-sunken); overflow: hidden; }
